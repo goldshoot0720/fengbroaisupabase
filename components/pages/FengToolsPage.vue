@@ -635,7 +635,7 @@
       <section v-else-if="activeTool === 'finance'" class="tool-panel">
         <div class="tool-panel__header">
           <div>
-            <h3>金融市場觀察</h3>
+            <h3>鋒兄金融</h3>
 
           </div>
           <div class="finance-header-actions">

@@ -2888,24 +2888,24 @@ onBeforeUnmount(() => {
    · Bilibili：UP 主頭像、資訊統計列、粉藍雙色點綴
    ============================================================ */
 .video-page {
-  --vp-bg: #0a0a0e;
-  --vp-surface: #15151c;
-  --vp-surface-2: #1e1e28;
-  --vp-surface-3: #262633;
-  --vp-line: #2c2c39;
-  --vp-line-soft: rgba(255, 255, 255, 0.08);
-  --vp-text: #f3f3f6;
-  --vp-text-2: #a9a9b8;
-  --vp-text-3: #71717f;
-  --vp-red: #e50914;
-  --vp-red-hi: #ff3b45;
-  --vp-pink: #fb7299;
-  --vp-blue: #23ade5;
-  --vp-ok: #3ecf8e;
-  --vp-radius: 14px;
+  --vp-bg: var(--bg-surface);
+  --vp-surface: var(--section-tint);
+  --vp-surface-2: var(--bg-muted);
+  --vp-surface-3: var(--bg-inset);
+  --vp-line: var(--border-strong);
+  --vp-line-soft: var(--border-subtle);
+  --vp-text: var(--text-primary);
+  --vp-text-2: var(--text-secondary);
+  --vp-text-3: var(--text-muted);
+  --vp-red: var(--primary-strong);
+  --vp-red-hi: var(--primary-hover);
+  --vp-pink: var(--primary-strong);
+  --vp-blue: var(--primary-text);
+  --vp-ok: var(--success-text);
+  --vp-radius: var(--card-radius);
 
   position: relative;
-  background: radial-gradient(120% 90% at 50% 0%, #16161f 0%, var(--vp-bg) 62%);
+  background: var(--vp-bg);
   color: var(--vp-text);
   border: 1px solid var(--vp-line);
   border-radius: var(--vp-radius);
@@ -2942,6 +2942,10 @@ onBeforeUnmount(() => {
 
 /* ══════════ Netflix 主打橫幅 ══════════ */
 .hero-billboard {
+  --vp-text: var(--masthead-ink);
+  --vp-text-2: var(--masthead-muted);
+  --vp-ok: var(--primary);
+  color: var(--vp-text);
   position: relative;
   margin: calc(var(--sp-5) * -1) calc(var(--sp-5) * -1) var(--sp-5);
   min-height: 340px;
@@ -2971,7 +2975,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   font-size: 5rem;
-  background: linear-gradient(135deg, #1d1d29, #0d0d14);
+  background: var(--masthead);
 }
 
 .hero-scrim {
@@ -2979,7 +2983,7 @@ onBeforeUnmount(() => {
   inset: 0;
   background:
     linear-gradient(90deg, rgba(8, 8, 12, 0.95) 0%, rgba(8, 8, 12, 0.72) 42%, rgba(8, 8, 12, 0.15) 100%),
-    linear-gradient(0deg, var(--vp-bg) 0%, rgba(10, 10, 14, 0) 55%);
+    linear-gradient(0deg, var(--masthead) 0%, rgba(10, 10, 14, 0) 55%);
 }
 
 .hero-copy {
@@ -3703,7 +3707,7 @@ onBeforeUnmount(() => {
   min-height: 130px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #1b1b26, #101017);
+  background: var(--masthead);
 }
 
 .placeholder-icon {
@@ -3790,7 +3794,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--vp-pink), var(--vp-blue));
+  background: var(--primary-strong);
   color: #fff;
   font-family: var(--font-display);
   font-weight: 700;
@@ -4172,7 +4176,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   min-height: 70vh;
-  background: #000;
+  background: var(--vp-bg);
   border-radius: var(--vp-radius);
   overflow: hidden;
 }
@@ -4183,7 +4187,7 @@ onBeforeUnmount(() => {
   gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   border-bottom: 1px solid var(--vp-line);
-  background: linear-gradient(180deg, #14141b, #0c0c11);
+  background: var(--section-tint);
 }
 
 .watch-back-btn {

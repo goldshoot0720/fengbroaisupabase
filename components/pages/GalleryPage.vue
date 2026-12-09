@@ -1800,9 +1800,9 @@ useHead({
   --ig-text: var(--text-primary);
   --ig-text-2: var(--text-secondary);
   --ig-text-3: var(--text-muted);
-  --ig-blue: #0095f6;
-  --ig-blue-hover: #1877f2;
-  --ig-red: #ed4956;
+  --ig-blue: var(--primary-text);
+  --ig-blue-hover: var(--primary-strong);
+  --ig-red: var(--danger-text);
   --ig-gradient: var(--primary);
   --ig-tile-gap: 4px;
 
@@ -1813,15 +1813,6 @@ useHead({
   font-family: var(--font-body);
 }
 
-.dark .gallery-page {
-  --ig-bg: #000;
-  --ig-surface: #121212;
-  --ig-inset: #1c1c1e;
-  --ig-line: #2a2a2d;
-  --ig-text: #f5f5f7;
-  --ig-text-2: #b0b0b8;
-  --ig-text-3: #7a7a83;
-}
 
 /* ══════════ 頂欄 ══════════ */
 .ig-topbar {

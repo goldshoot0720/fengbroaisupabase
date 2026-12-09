@@ -326,7 +326,7 @@ onUnmounted(() => {
 
 <style scoped>
 .home-page {
-  width: min(100%, 76rem);
+  width: 100%;
   margin-inline: auto;
   display: grid;
   gap: var(--sp-4);
@@ -334,10 +334,11 @@ onUnmounted(() => {
 
 .home-identity {
   display: flex; align-items: center; gap: var(--sp-4);
-  padding-block: var(--sp-3) var(--sp-4); border-bottom: 2px solid var(--text-primary);
+  padding: var(--sp-6); background: var(--section-tint); border: var(--hairline);
+  border-inline-start: var(--sp-1) solid var(--primary-strong); border-radius: var(--card-radius);
 }
 .home-identity img { object-fit: cover; border-radius: var(--radius-sm); }
-.home-identity h2 { font-size: var(--text-2xl); line-height: 1.25; }
+.home-page .home-identity h2 { margin-bottom: var(--sp-1); font-size: var(--display-lg); line-height: 1.25; }
 .home-identity time { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .home-workspace {
   display: grid;
@@ -345,7 +346,10 @@ onUnmounted(() => {
   gap: var(--sp-4);
   align-items: start;
 }
-.expiry-panel, .shortcut-panel { min-width: 0; padding-block: var(--sp-4); }
+.expiry-panel, .shortcut-panel {
+  min-width: 0; padding: var(--sp-5); border: var(--hairline);
+  background: var(--bg-surface); border-radius: var(--card-radius);
+}
 .expiry-panel { padding-inline-end: var(--sp-5); }
 .shortcut-panel { border-inline-start: var(--hairline); padding-inline-start: var(--sp-5); }
 .section-head, .expiry-row {
@@ -399,9 +403,9 @@ onUnmounted(() => {
   margin-top: var(--sp-3);
 }
 .shortcuts button {
-  border: 0; border-radius: 0; border-bottom: var(--hairline); background: transparent;
+  border: var(--hairline); background: var(--section-tint); color: var(--primary-text);
   display: flex; align-items: center; justify-content: space-between; text-align: start;
-  padding-inline: var(--sp-1); gap: var(--sp-2);
+  padding-inline: var(--sp-3); gap: var(--sp-2);
 }
 .shortcuts button svg { color: var(--text-secondary); width: 1rem; }
 .expiry-row .expired-summary { color: var(--danger-text); font-weight: 600; }
@@ -430,8 +434,8 @@ onUnmounted(() => {
 
 @media (max-width: 1024px) {
   .home-workspace { grid-template-columns: minmax(0, 1fr); }
-  .expiry-panel, .shortcut-panel { padding-inline: 0; }
-  .shortcut-panel { border-inline-start: 0; border-top: var(--hairline); }
+  .expiry-panel, .shortcut-panel { padding: var(--sp-4); }
+
 }
 @media (max-width: 480px) {
   .home-identity img { width: 36px; height: 48px; }

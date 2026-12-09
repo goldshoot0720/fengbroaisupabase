@@ -62,8 +62,8 @@ export default defineNuxtConfig({
       name: '鋒兄AI Supabase',
       short_name: '鋒兄AI',
       description: '鋒兄AI Supabase - 專業的訂閱、食物、影片和圖片管理平台',
-      theme_color: '#3ECF8E',
-      background_color: '#F5F6F5',
+      theme_color: '#123E30',
+      background_color: '#F0F5F0',
       display: 'standalone',
       orientation: 'portrait',
       scope: '/',
@@ -106,7 +106,7 @@ export default defineNuxtConfig({
       navigateFallback: '/',
       // Finance showcase images are multi-MB; keep them out of SW precache.
       globPatterns: ['**/*.{js,css,html,svg,ico,woff2}', 'pwa-*.png', 'favicon*.png', 'apple-touch-icon.png'],
-      globIgnores: ['**/finance/**'],
+      globIgnores: ['**/finance/**', '**/media-codecs/**'],
       maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       importScripts: ['/custom-sw.js'],
       runtimeCaching: [
@@ -153,7 +153,7 @@ export default defineNuxtConfig({
   },
 
   // 全域 CSS
-  css: ['~/assets/css/variables.css'],
+  css: ['~/assets/css/variables.css', '~/assets/css/workspace.css'],
 
   // face-api / ffmpeg.wasm / transformers (Whisper) are browser-only
   vite: {
@@ -181,6 +181,10 @@ export default defineNuxtConfig({
   // Netlify 部署配置
   nitro: {
     preset: 'netlify',
+    publicAssets: [
+      { baseURL: '/media-codecs/worker', dir: join(rootDir, 'node_modules/@ffmpeg/ffmpeg/dist/esm') },
+      { baseURL: '/media-codecs/core', dir: join(rootDir, 'node_modules/@ffmpeg/core/dist/esm') }
+    ],
     // The API and scheduled functions share helpers outside server/. Bundle them
     // so Nitro can start independently of the generated entry's directory.
     externals: { inline: [join(rootDir, 'utils')] }

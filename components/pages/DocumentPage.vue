@@ -361,7 +361,7 @@
               <span class="col-date">{{ formatDate(document.created_at) }}</span>
               <span class="col-tools" @click.stop>
                 <button v-if="document.file" type="button" class="btn-icon" title="預覽" @click="openFilePreview(document)">👁</button>
-                <a v-if="document.file" :href="document.file" :download="getFileName(document.file)" target="_blank" class="btn-icon" title="下載">⬇</a>
+                <a v-if="document.file" :href="getAttachmentUrl(document.file)" :download="getFileName(document.file)" target="_blank" class="btn-icon" title="下載">⬇</a>
                 <button class="btn-icon" title="編輯" @click="startInlineEdit(document)">✏️</button>
                 <button class="btn-icon delete" title="刪除" @click="confirmDelete(document)">🗑️</button>
               </span>
@@ -399,7 +399,7 @@
                 <p v-if="document.note" class="note-preview">{{ truncateText(document.note, 90) }}</p>
                 <div v-if="document.file" class="file-info">
                   <span class="file-name">{{ getFileName(document.file) }}</span>
-                  <a :href="document.file" :download="getFileName(document.file)" target="_blank" class="btn-download" title="下載" @click.stop>下載</a>
+                  <a :href="getAttachmentUrl(document.file)" :download="getFileName(document.file)" target="_blank" class="btn-download" title="下載" @click.stop>下載</a>
                 </div>
                 <div v-if="document.ref" class="ref-info">
                   <span class="label">參考</span>
@@ -431,7 +431,7 @@
               <button v-if="detailDocument.file" class="btn btn-primary" @click="openFilePreview(detailDocument)">預覽</button>
               <a
                 v-if="detailDocument.file"
-                :href="detailDocument.file"
+                :href="getAttachmentUrl(detailDocument.file)"
                 :download="getFileName(detailDocument.file)"
                 target="_blank"
                 class="btn btn-secondary"
@@ -595,7 +595,7 @@
           </div>
           <div class="file-preview-modal-actions">
             <a :href="previewDocument.file" target="_blank" rel="noopener" class="btn btn-secondary">開新分頁</a>
-            <a :href="previewDocument.file" :download="getFileName(previewDocument.file)" class="btn btn-primary">下載</a>
+            <a :href="getAttachmentUrl(previewDocument.file)" :download="getFileName(previewDocument.file)" class="btn btn-primary">下載</a>
           </div>
         </div>
       </div>
@@ -741,6 +741,7 @@
 
 <script setup>
 import { ref, computed, onMounted, reactive } from 'vue'
+import { getAttachmentUrl, getFileName } from '../../utils/documentAttachment.js'
 import { revealItem } from '../../utils/revealItem.js'
 import { useHead } from '#app'
 import PageContainer from '../layout/PageContainer.vue'
@@ -1841,11 +1842,6 @@ const truncateText = (text, maxLength) => {
   return text.length > maxLength ? text.substring(0, maxLength) + '...' : text
 }
 
-const getFileName = (filePath) => {
-  if (!filePath) return ''
-  return filePath.split('/').pop() || filePath
-}
-
 const isImageUrl = (url) => {
   if (!url) return false
   const ext = url.split('?')[0].split('.').pop()?.toLowerCase()
@@ -1967,12 +1963,12 @@ onMounted(() => {
   --dc-text: var(--text-primary);
   --dc-text-2: var(--text-secondary);
   --dc-text-3: var(--text-muted);
-  --dc-blue: #0061ff;          /* Dropbox */
-  --dc-blue-soft: color-mix(in oklab, #0061ff 12%, transparent);
-  --dc-red: #d9272e;           /* MEGA */
-  --dc-green: #0f9d58;         /* Drive */
-  --dc-yellow: #f4b400;
-  --dc-drive-blue: #4285f4;
+  --dc-blue: var(--primary-text);          /* Dropbox */
+  --dc-blue-soft: var(--primary-light);
+  --dc-red: var(--danger-text);           /* MEGA */
+  --dc-green: var(--primary-strong);         /* Drive */
+  --dc-yellow: var(--warning-text);
+  --dc-drive-blue: var(--primary-text);
 
   display: flex;
   flex-direction: column;
@@ -1981,16 +1977,6 @@ onMounted(() => {
   font-family: var(--font-body);
 }
 
-.dark .document-page {
-  --dc-bg: #131316;
-  --dc-surface: #1b1b1f;
-  --dc-inset: #232329;
-  --dc-line: #2e2e35;
-  --dc-text: #ededf0;
-  --dc-text-2: #b4b4be;
-  --dc-text-3: #82828d;
-  --dc-blue-soft: color-mix(in oklab, #0061ff 22%, transparent);
-}
 
 /* ══════════ Drive 頂欄 ══════════ */
 .dr-topbar {
@@ -2015,7 +2001,7 @@ onMounted(() => {
   width: 26px;
   height: 26px;
   border-radius: var(--radius-xs);
-  background: linear-gradient(135deg, var(--dc-drive-blue) 0%, var(--dc-green) 55%, var(--dc-yellow) 100%);
+  background: var(--primary-strong);
   color: #fff;
   font-size: 0.75rem;
 }
@@ -2167,7 +2153,7 @@ onMounted(() => {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--dc-red), #ff6b4a);
+  background: var(--primary-strong);
   transition: transform var(--transition-normal);
 }
 

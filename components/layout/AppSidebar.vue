@@ -170,7 +170,8 @@ const handleParentNavigate = (page) => selectPage(page.children?.[0]?.id || page
   align-items: center;
   justify-content: space-between;
   padding: var(--sp-2) var(--sp-4);
-  background: var(--sidebar-bg);
+  background: var(--masthead);
+  color: var(--masthead-ink);
   border-bottom: 1px solid var(--border-subtle);
   z-index: 1;
 }

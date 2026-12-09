@@ -2,28 +2,29 @@
 name: 鋒兄 AI Supabase
 description: Supabase-register console shell — IBM Plex Sans/Mono, Noto Sans TC, brand green #3ECF8E on neutral paper, 4px layout contract.
 colors:
-  canvas: "#F5F6F5"
+  masthead: "#123E30"
+  canvas: "#F0F5F0"
   surface: "#FFFFFF"
-  muted: "#ECEEEC"
-  inset: "#E6E9E6"
-  strong: "#1C1C1C"
-  text-primary: "#171717"
-  text-secondary: "#4E534F"
-  text-muted: "#7C817D"
-  text-inverse: "#F5F6F5"
+  muted: "#E4EFE6"
+  inset: "#D7E6DB"
+  strong: "#10251B"
+  text-primary: "#192F25"
+  text-secondary: "#435E50"
+  text-muted: "#586F62"
+  text-inverse: "#F0F5F0"
   primary: "#3ECF8E"
   primary-hover: "#24996B"
   primary-solid: "#3ECF8E"
-  primary-text: "#10775A"
+  primary-text: "#116746"
   on-primary: "#0B1F16"
   accent: "#24B47E"
   success: "#2E9E68"
   warning: "#B4761A"
   danger: "#B4402F"
   info: "#3B6B93"
-  dark-canvas: "#1C1C1C"
-  dark-surface: "#222222"
-  dark-text: "#EDEDED"
+  dark-canvas: "#10251B"
+  dark-surface: "#172F23"
+  dark-text: "#E9F5EC"
 typography:
   display:
     fontFamily: "IBM Plex Sans, Noto Sans TC, PingFang TC, Microsoft JhengHei, system-ui, sans-serif"
@@ -86,8 +87,7 @@ components:
 
 Personal-ops console in the **Supabase register**: neutral paper (a hair of green in the grays),
 white card faces, hairline rules, and Supabase's brand green `#3ECF8E` as the single accent.
-Dark mode is Supabase studio — `#1C1C1C` canvas, `#222222` cards, `#2E2E2E` rules. The shell
-(header + sidebar) is paper one shade darker than the canvas, never a dark chrome panel.
+Dark mode is Supabase studio — `#10251B` canvas, `#172F23` cards, `#2C4938` rules. The header and sidebar titles use a forest-green masthead. Navigation, tables and media libraries share the same paper and section tints.
 
 Source of truth for values is `app/assets/css/variables.css`. Never hardcode a hex in new work —
 every colour, radius, shadow, space and duration has a token.
@@ -104,7 +104,7 @@ Green is bright. Two rules keep it legible and keep it meaningful:
    focus rings, success toasts. A row that is merely normal / 使用中 gets a **neutral** badge —
    otherwise a table of healthy records turns into a wall of green and nothing reads as clickable.
 
-On paper, green *text* is `--primary-text` / `--primary-strong` (`#10775A`), not `--primary`.
+On paper, green *text* is `--primary-text` / `--primary-strong` (`#116746`), not `--primary`.
 
 ## Colors
 
@@ -154,7 +154,7 @@ Spacing comes from `--sp-1` … `--sp-16` (4/8/12/16/20/24/32/40/48/64) and noth
 | Header sub-nav row | `--header-h-subnav` | 46px |
 | Card padding | `--card-pad` | 16px |
 | Radius | `--radius-sm` / `md` / `lg` / `full` | 6 / 10 / 12 / 999 |
-| Container | — | `min(1720px, 100%)` |
+| Container | — | `min(90rem, 100%)` |
 
 Page skeleton, same on every module: header (brand row → nav row → optional sub-nav) → page
 header (H1 left, actions right, 24px below) → stat row (4 columns, 2 on tablet/phone) → optional
@@ -173,7 +173,7 @@ Z-index ladder: dropdown → sticky → fixed → modal-backdrop → modal → p
 Shared UI in `components/ui/` (`BaseButton`, `BaseCard`, `BaseModal`, `Badge`, `StatCard`,
 `ToastContainer`, …); shell in `components/layout/`; pages in `components/pages/`.
 
-Active nav is a 2px underline in `--primary` plus `--primary-text` on the label; sub-nav is a
+Active nav uses a mint surface with `--primary-text` on the label; sub-nav is a
 pill on `--bg-surface` with a hairline. Badges are fixed height (18 / 22 / 26px) so they never
 grow a table row.
 

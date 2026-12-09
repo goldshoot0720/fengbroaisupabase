@@ -2,26 +2,18 @@
   <section class="tool-panel ybc-panel">
     <div class="tool-panel__header">
       <div>
-        <p class="panel-name">YouTube / Bilibili</p>
-        <h3>網址轉成 MP3 或 MP4</h3>
-        <p class="tool-subtitle">
-          參考
-          <a
-            href="https://github.com/huang1988pioneer/YoutubeBilibiliMP4MP3Converter"
-            target="_blank"
-            rel="noreferrer"
-            class="store-card__link"
-          >YoutubeBilibiliMP4MP3Converter</a>
-          · 伺服器端以 yt-dlp + ffmpeg 轉檔
-          · 需本機／自架環境安裝工具（Netlify 無伺服器通常不可用）
-        </p>
+        <h3>影音轉檔</h3>
       </div>
     </div>
-
+    <div class="ybc-format-toggle" role="group" aria-label="轉檔來源">
+      <button class="ybc-format-btn" type="button" :aria-pressed="source === 'url'" :class="{ active: source === 'url' }" :disabled="localBusy" @click="source = 'url'">影片網址</button>
+      <button class="ybc-format-btn" type="button" :aria-pressed="source === 'file'" :class="{ active: source === 'file' }" :disabled="converting" @click="source = 'file'">本機影音轉 MP3</button>
+    </div>
+    <LocalMp3Panel v-if="source === 'file'" @busy="localBusy = $event" />
+    <template v-else>
     <!-- Tool status -->
     <div class="ybc-card ybc-status-card" :class="{ 'is-ready': toolReady, 'is-missing': toolReady === false }">
       <div class="ybc-card__head">
-        <span class="ybc-step">0</span>
         <strong>轉檔環境</strong>
         <span class="ybc-meta-tag">{{ statusLabel }}</span>
       </div>
@@ -51,8 +43,7 @@
       <!-- URLs -->
       <div class="ybc-card">
         <div class="ybc-card__head">
-          <span class="ybc-step">1</span>
-          <strong>影片網址</strong>
+            <strong>影片網址</strong>
           <button
             type="button"
             class="tool-secondary-btn tool-secondary-btn--compact ybc-clear"
@@ -63,7 +54,7 @@
           </button>
         </div>
 
-        <label class="tool-field">
+        <div class="tool-field">
           <span>網址組數</span>
           <div class="ybc-format-toggle" role="group" aria-label="網址組數">
             <button
@@ -78,7 +69,7 @@
               {{ n }}
             </button>
           </div>
-        </label>
+        </div>
 
         <div class="ybc-url-list">
           <label v-for="i in urlCount" :key="i" class="tool-field tool-field--wide">
@@ -89,18 +80,39 @@
               class="tool-input"
               :disabled="converting"
               :placeholder="i === 1 ? 'https://www.youtube.com/watch?v=… 或 bilibili.com/video/BV…' : `網址 ${i}`"
+              @focus="historyTarget = i - 1"
+              @input="$event.inputType === 'insertFromPaste' && remember($event.target.value)"
+              @blur="remember($event.target.value)"
               @keydown.enter.prevent="runConvert"
             />
           </label>
         </div>
+        <details class="ybc-history">
+          <summary>最近瀏覽紀錄（{{ history.length }}）</summary>
+          <template v-if="history.length">
+            <label>填入位置
+              <select v-model.number="historyTarget" :disabled="converting">
+                <option v-for="n in urlCount" :key="n" :value="n - 1">網址 {{ n }}</option>
+              </select>
+            </label>
+            <ul>
+              <li v-for="entry in history" :key="entry">
+                <a :href="entry" target="_blank" rel="noreferrer">{{ entry }}</a>
+                <button type="button" :disabled="converting" @click="urls[historyTarget] = entry">填入</button>
+                <button type="button" :aria-label="'移除 ' + entry" @click="removeRecentSearch(entry)">移除</button>
+              </li>
+            </ul>
+            <button type="button" @click="clearRecentSearches">清空瀏覽紀錄</button>
+          </template>
+          <p v-else>目前沒有瀏覽紀錄。</p>
+        </details>
         <p class="ybc-hint">支援 YouTube 單片／播放清單、Bilibili 影片（例：BV 號連結）。一次最多 7 組。</p>
       </div>
 
       <!-- Options -->
       <div class="ybc-card">
         <div class="ybc-card__head">
-          <span class="ybc-step">2</span>
-          <strong>輸出格式</strong>
+            <strong>輸出設定</strong>
         </div>
 
         <label class="tool-field">
@@ -130,29 +142,14 @@
         <label v-if="outputFormat === 'mp4'" class="tool-field">
           <span>MP4 畫質</span>
           <div class="ybc-format-toggle" role="group" aria-label="MP4 畫質">
-            <button
-              type="button"
-              class="ybc-format-btn"
-              :class="{ active: mp4Quality === '1080p' }"
-              :disabled="converting"
-              @click="mp4Quality = '1080p'"
-            >
-              1080p
-            </button>
-            <button
-              type="button"
-              class="ybc-format-btn"
-              :class="{ active: mp4Quality === '4k' }"
-              :disabled="converting"
-              @click="mp4Quality = '4k'"
-            >
-              4K
-            </button>
+            <button v-for="q in ['720p', '1080p', '4k']" :key="q" type="button"
+              class="ybc-format-btn" :class="{ active: mp4Quality === q }" :aria-pressed="mp4Quality === q"
+              :disabled="converting" @click="mp4Quality = q">{{ q === '4k' ? '4K' : q }}</button>
           </div>
         </label>
 
         <p class="ybc-hint">
-          {{ outputFormat === 'mp3' ? '抽取音訊為 MP3（最高音質），可嵌入縮圖與中文字幕（若平台有提供）。' : `下載並合併為 MP4（最高 ${mp4Quality === '4k' ? '4K' : '1080p'}）。` }}
+          {{ outputFormat === 'mp3' ? '抽取音訊為 MP3（最高音質），可嵌入縮圖與中文字幕（若平台有提供）。' : `下載並合併為 MP4（最高 ${mp4Quality.toUpperCase()}）。` }}
         </p>
 
         <div class="ybc-actions">
@@ -165,19 +162,18 @@
             {{ converting ? '轉換中…' : `轉成 ${outputFormat.toUpperCase()}` }}
           </button>
         </div>
-        <p class="tool-notice" :class="{ 'ybc-status--busy': converting }">{{ progressStatus }}</p>
+        <progress v-if="converting" aria-label="下載進度" :value="percent" max="100" />
+        <p role="status" class="tool-notice" :class="{ 'ybc-status--busy': converting }">{{ progressStatus }}</p>
         <p v-if="error" class="tool-error">{{ error }}</p>
       </div>
     </div>
 
     <!-- Log -->
-    <div class="ybc-card">
-      <div class="ybc-card__head">
-        <span class="ybc-step">3</span>
-        <strong>記錄</strong>
-      </div>
-      <pre class="ybc-log" aria-live="polite">{{ logText || '（轉換時會顯示 yt-dlp 記錄）' }}</pre>
-    </div>
+    <details class="ybc-card">
+      <summary>轉檔記錄</summary>
+      <button type="button" class="tool-secondary-btn tool-secondary-btn--compact" :disabled="!logText" @click="logText = ''">清空記錄</button>
+      <pre class="ybc-log">{{ logText || '（轉換時會顯示 yt-dlp 記錄）' }}</pre>
+    </details>
 
     <!-- Result -->
     <div v-if="result" class="ybc-card ybc-result">
@@ -201,12 +197,28 @@
       </div>
       <p v-if="result.notice" class="ybc-hint">{{ result.notice }}</p>
     </div>
+    </template>
   </section>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import LocalMp3Panel from './LocalMp3Panel.vue'
+import { useRecentSearchHistory } from '../../composables/useRecentSearchHistory'
+import { isAllowedMediaUrl, normalizeMediaUrl } from '../../utils/mediaUrl'
+import { readMediaConversion } from '../../utils/readMediaConversion'
+
+const localBusy = ref(false)
+const source = ref('url')
+const percent = ref(undefined)
+const historyTarget = ref(0)
+const { recentSearches, commitSearchHistory, removeRecentSearch, clearRecentSearches } = useRecentSearchHistory('fengbro.media.urls')
+const history = computed(() => recentSearches.value.filter(isAllowedMediaUrl))
+function remember(value) {
+  if (isAllowedMediaUrl(value)) commitSearchHistory(normalizeMediaUrl(value))
+}
+const lifetime = new AbortController()
 const URL_COUNTS = [1, 3, 7]
 const PREFS_KEY = 'fengbro.tools.ytbili-convert'
 
@@ -308,7 +320,13 @@ const runConvert = async () => {
     return
   }
 
+  if (!filledUrls.value.every(isAllowedMediaUrl)) {
+    error.value = '請輸入有效的 YouTube 或 Bilibili 網址'
+    return
+  }
+  filledUrls.value.forEach(remember)
   converting.value = true
+  percent.value = undefined
   error.value = ''
   clearResult()
   progressStatus.value = `正在轉換 ${filledUrls.value.length} 個項目…`
@@ -317,7 +335,8 @@ const runConvert = async () => {
   try {
     const res = await fetch('/api/feng-tools/media-dl/convert', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      signal: lifetime.signal,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
       body: JSON.stringify({
         urls: filledUrls.value,
         format: outputFormat.value,
@@ -344,13 +363,10 @@ const runConvert = async () => {
       return
     }
 
-    const blob = await res.blob()
-    const headerName = res.headers.get('X-Fengbro-Filename')
-    const filename = headerName
-      ? decodeURIComponent(headerName)
-      : guessFilename(res.headers.get('Content-Disposition'), blob.type)
-    const successCount = res.headers.get('X-Fengbro-Success-Count')
-    const total = res.headers.get('X-Fengbro-Total')
+    const { blob, filename, success: successCount, total } = await readMediaConversion(res,
+      (message, value) => { progressStatus.value = message; percent.value = value },
+      (line) => { logText.value = (logText.value + '\n' + line).slice(-24000) })
+    lifetime.signal.throwIfAborted()
     const url = URL.createObjectURL(blob)
     const isAudio = /audio\//i.test(blob.type) || /\.mp3$/i.test(filename)
     const isVideo = /video\//i.test(blob.type) || /\.mp4$/i.test(filename)
@@ -368,6 +384,10 @@ const runConvert = async () => {
           ? `完成 ${successCount}/${total} 個項目`
           : ''
     }
+    const download = document.createElement('a')
+    download.href = url
+    download.download = filename
+    download.click()
     progressStatus.value = result.value.notice
       ? `完成！${result.value.notice}`
       : `完成！${filename}`
@@ -381,28 +401,12 @@ const runConvert = async () => {
   }
 }
 
-const guessFilename = (disposition, mime) => {
-  if (disposition) {
-    const m = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(disposition)
-    if (m?.[1]) {
-      try {
-        return decodeURIComponent(m[1].replace(/"/g, ''))
-      } catch {
-        return m[1].replace(/"/g, '')
-      }
-    }
-  }
-  if (/audio\//i.test(mime || '')) return 'converted.mp3'
-  if (/video\//i.test(mime || '')) return 'converted.mp4'
-  if (/zip/i.test(mime || '')) return 'converted.zip'
-  return 'converted.bin'
-}
-
 const persistPrefs = () => {
   try {
     localStorage.setItem(
       PREFS_KEY,
       JSON.stringify({
+        urls: urls.value.map(u => isAllowedMediaUrl(u) ? normalizeMediaUrl(u) : ''),
         urlCount: urlCount.value,
         outputFormat: outputFormat.value,
         mp4Quality: mp4Quality.value
@@ -413,18 +417,20 @@ const persistPrefs = () => {
   }
 }
 
-watch([urlCount, outputFormat, mp4Quality], persistPrefs)
+watch(urlCount, count => { historyTarget.value = Math.min(historyTarget.value, count - 1) })
+watch([urls, urlCount, outputFormat, mp4Quality], persistPrefs, { deep: true })
 
 onMounted(() => {
   try {
     const raw = localStorage.getItem(PREFS_KEY)
     if (raw) {
       const data = JSON.parse(raw)
+      if (Array.isArray(data.urls)) urls.value = urls.value.map((_, i) => isAllowedMediaUrl(data.urls[i]) ? data.urls[i] : '')
       if (URL_COUNTS.includes(data.urlCount)) urlCount.value = data.urlCount
       if (data.outputFormat === 'mp3' || data.outputFormat === 'mp4') {
         outputFormat.value = data.outputFormat
       }
-      if (data.mp4Quality === '1080p' || data.mp4Quality === '4k') {
+      if (['720p', '1080p', '4k'].includes(data.mp4Quality)) {
         mp4Quality.value = data.mp4Quality
       }
     }
@@ -435,11 +441,19 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  lifetime.abort()
   clearResult()
 })
 </script>
 
 <style scoped>
+summary { cursor: pointer; font-weight: 600; }
+.ybc-history { margin-block: var(--sp-3); }
+.ybc-history li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); padding-block: var(--sp-1); }
+.ybc-history a { flex: 1 1 14rem; color: var(--primary-text); overflow-wrap: anywhere; }
+.ybc-history button, .ybc-history select { padding: var(--sp-1) var(--sp-2); background: var(--bg-surface); color: var(--text-primary); border: var(--hairline); border-radius: var(--control-radius); }
+progress { width: 100%; accent-color: var(--primary-strong); }
+
 .ybc-panel {
   padding: 1.2rem 1.4rem 1.5rem;
   border: 1px solid var(--border-color);

@@ -3,22 +3,7 @@
  * Ported from https://github.com/huang1988pioneer/VideoMerge
  */
 
-import { FFmpeg } from '@ffmpeg/ffmpeg'
-import { toBlobURL } from '@ffmpeg/util'
-
-let ffmpeg = null
-let loadPromise = null
-let progressListenerBound = false
-/** @type {null | ((ev: { progress?: number, time?: number }) => void)} */
-let activeProgressSink = null
-/** @type {null | ((msg: string) => void)} */
-let activeLogSink = null
-
-const CORE_CANDIDATES = [
-  'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm',
-  'https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm',
-  'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd'
-]
+import { loadBrowserFFmpeg } from '../browserFfmpeg'
 
 export const LOOP_LIMITS = {
   maxCount: 999,
@@ -44,61 +29,6 @@ async function readBytes(file) {
         `無法讀取檔案「${name}」。請確認檔案仍存在且可讀。原始錯誤：${err?.message || err}`
       )
     }
-  }
-}
-
-function bindInstanceEvents(instance) {
-  if (progressListenerBound) return
-  instance.on('log', ({ message }) => {
-    activeLogSink?.(message)
-  })
-  instance.on('progress', (ev) => {
-    activeProgressSink?.(ev)
-  })
-  progressListenerBound = true
-}
-
-async function loadFromBase(base, onLog) {
-  progressListenerBound = false
-  const instance = new FFmpeg()
-  activeLogSink = onLog || null
-  bindInstanceEvents(instance)
-
-  const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript')
-  const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm')
-  await instance.load({ coreURL, wasmURL })
-  return instance
-}
-
-export async function ensureFFmpeg(onLog) {
-  activeLogSink = onLog || null
-  if (ffmpeg?.loaded) return ffmpeg
-  if (loadPromise) return loadPromise
-
-  loadPromise = (async () => {
-    const errors = []
-    for (const base of CORE_CANDIDATES) {
-      try {
-        onLog?.(`載入 FFmpeg 核心：${base}`)
-        const instance = await loadFromBase(base, onLog)
-        ffmpeg = instance
-        onLog?.('FFmpeg 載入完成')
-        return instance
-      } catch (err) {
-        errors.push(`${base}: ${err?.message || err}`)
-        onLog?.(`載入失敗，嘗試下一個來源… (${err?.message || err})`)
-      }
-    }
-    throw new Error(
-      `無法載入 FFmpeg（需要網路下載核心約 30MB）。\n${errors.join('\n')}`
-    )
-  })()
-
-  try {
-    return await loadPromise
-  } catch (err) {
-    loadPromise = null
-    throw err
   }
 }
 
@@ -177,11 +107,12 @@ async function execOrThrow(ff, args, onLog, prog = {}) {
   const { expectedSec, onLocal } = prog
   onLog?.(`$ ffmpeg ${args.join(' ')}`)
 
-  activeProgressSink = (ev) => {
+  const progress = (ev) => {
     const local = localProgressFromEvent(ev, expectedSec)
     if (local != null) onLocal?.(local)
   }
 
+  ff.on('progress', progress)
   try {
     const code = await ff.exec(args)
     if (code !== 0) {
@@ -189,7 +120,7 @@ async function execOrThrow(ff, args, onLog, prog = {}) {
     }
     onLocal?.(1)
   } finally {
-    activeProgressSink = null
+    ff.off('progress', progress)
   }
 }
 
@@ -559,7 +490,6 @@ export async function mergeVideos(files, hooks = {}) {
     loop = { mode: 'once' }
   } = hooks
 
-  const ff = await ensureFFmpeg(onLog)
 
   const useCustomAudio = Boolean(audioFile) && !noAudio
   const stripOriginalAudio = noAudio || useCustomAudio
@@ -613,7 +543,7 @@ export async function mergeVideos(files, hooks = {}) {
       label: '套用自訂音軌…'
     })
   }
-  if (subtitleSrt?.trim()) {
+  if (subtitleSrt?.trim() || hooks.transcribeMergedAudio) {
     stages.push({ id: 'subs', weight: 3, label: '嵌入字幕…' })
   }
   stages.push({ id: 'read', weight: 2, label: '讀取結果…' })
@@ -626,7 +556,12 @@ export async function mergeVideos(files, hooks = {}) {
   }
 
   const written = []
+  const ff = await loadBrowserFFmpeg(hooks.signal)
+  const stop = () => ff.terminate()
+  hooks.signal?.addEventListener('abort', stop, { once: true })
+  ff.on('log', ({ message }) => onLog?.(message))
   try {
+    hooks.signal?.throwIfAborted()
     tracker.start('write')
     for (let i = 0; i < files.length; i++) {
       const file = files[i]
@@ -724,10 +659,20 @@ export async function mergeVideos(files, hooks = {}) {
     }
 
     let subtitlesEmbedded = false
-    if (subtitleSrt && subtitleSrt.trim()) {
+    let subtitles = subtitleSrt?.trim()
+    if (!subtitles && hooks.transcribeMergedAudio) {
+      onStatus?.('正在擷取合併後的音軌…')
+      const name = 'subtitle-audio.mp3'
+      written.push(name)
+      const code = await ff.exec(['-i', currentVideo, '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'libmp3lame', '-b:a', '48k', '-y', name])
+      if (code !== 0) throw new Error('沒有可供辨識的音軌，請選擇含聲音的影片或自訂音軌。')
+      const bytes = await ff.readFile(name)
+      subtitles = await hooks.transcribeMergedAudio(new Blob([bytes], { type: 'audio/mpeg' }))
+    }
+    if (subtitles) {
       tracker.start('subs')
       const srtName = 'subs.srt'
-      await ff.writeFile(srtName, subtitleSrt.replace(/^\uFEFF/, ''))
+      await ff.writeFile(srtName, subtitles.replace(/^\uFEFF/, ''))
       written.push(srtName)
       try {
         const withSubs = 'output_subs.mp4'
@@ -763,13 +708,7 @@ export async function mergeVideos(files, hooks = {}) {
       subtitlesEmbedded
     }
   } finally {
-    activeProgressSink = null
-    for (const name of written) {
-      try {
-        await ff.deleteFile(name)
-      } catch {
-        /* ignore */
-      }
-    }
+    hooks.signal?.removeEventListener('abort', stop)
+    stop()
   }
 }

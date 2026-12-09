@@ -132,26 +132,23 @@
       </div>
 
       <div class="news-search">
-        <label class="tool-field tool-field--wide">
-          <span>文章標題包含</span>
+        <div class="tool-field tool-field--wide">
+          <label for="news-query">文章標題包含</label>
           <div class="news-search__row">
-            <input
-              v-model.trim="query"
-              type="text"
-              class="tool-input"
-              placeholder="例如 中新地下道"
-              @keydown.enter.prevent="runSearch()"
-            />
+            <div class="query-field">
+              <input id="news-query" v-model="query" type="text" class="tool-input" :placeholder="titleHint"
+                @keydown.enter="!$event.isComposing && runSearch()" />
+              <span aria-hidden="true" class="query-hint">{{ titleHint }}</span>
+            </div>
             <button type="button" class="tool-primary-btn" :disabled="loading" @click="runSearch()">
               {{ loading ? `搜尋中${searchElapsedSec > 0 ? ` ${searchElapsedSec}s` : '…'}` : '搜尋新聞' }}
             </button>
             <button v-if="loading" type="button" class="tool-secondary-btn" @click="cancelSearch">取消</button>
             <button v-else type="button" class="tool-secondary-btn" @click="runSearch()">重新整理</button>
           </div>
-        </label>
+        </div>
         <p class="tool-subtitle">
           僅顯示近三年內可判斷日期的新聞；無日期者保留。目前鎖定 {{ lockedCount }} 站（並行抓取，單站逾時會略過）。
-          範例：標題含「中新地下道」。
         </p>
 
         <div class="news-recent">
@@ -435,7 +432,6 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   DEFAULT_FENGBRO_NEWS_SITES,
   DEFAULT_FENGBRO_NEWS_SITES_COUNT,
-  FENGBRO_NEWS_QUERY_KEY,
   FENGBRO_NEWS_SITES_KEY,
   fengbroNewsSiteKey,
   guessFengbroNewsAdapter,
@@ -471,15 +467,6 @@ const loadSites = () => {
   }
 }
 
-const loadQuery = () => {
-  if (!import.meta.client) return '中新地下道'
-  try {
-    return localStorage.getItem(FENGBRO_NEWS_QUERY_KEY) || '中新地下道'
-  } catch {
-    return '中新地下道'
-  }
-}
-
 const loadRecentQueries = () => {
   if (!import.meta.client) return []
   try {
@@ -492,7 +479,8 @@ const loadRecentQueries = () => {
 }
 
 const sites = ref(loadSites())
-const query = ref(loadQuery())
+const titleHint = 'Claude ChatGPT Gemini Grok Muse MiniMax DeepSeek Kimi Qwen Hy GLM Step Command Code OpenCode'
+const query = ref('')
 const loading = ref(false)
 const error = ref('')
 const result = ref(null)
@@ -630,15 +618,6 @@ const persistSites = () => {
   }
 }
 
-const persistQuery = () => {
-  if (!import.meta.client) return
-  try {
-    localStorage.setItem(FENGBRO_NEWS_QUERY_KEY, query.value)
-  } catch {
-    // ignore
-  }
-}
-
 const persistRecent = () => {
   if (!import.meta.client) return
   try {
@@ -649,7 +628,6 @@ const persistRecent = () => {
 }
 
 watch(sites, persistSites, { deep: true })
-watch(query, persistQuery)
 
 const clearDraft = () => {
   draftName.value = ''
@@ -1105,10 +1083,18 @@ onUnmounted(() => {
   margin-top: 0.45rem;
 }
 
-.news-search__row .tool-input {
-  flex: 1 1 220px;
+.query-field {
+  display: grid;
+  flex: 1 1 18rem;
   min-width: 0;
 }
+.query-field .tool-input, .query-field .query-hint { grid-area: 1 / 1; min-width: 0; }
+.query-field .tool-input::placeholder { color: transparent; }
+.query-field .query-hint {
+  align-self: center; visibility: hidden; pointer-events: none; padding: var(--sp-2) var(--sp-3);
+  margin: 0; color: var(--text-muted); font-size: var(--text-sm); font-weight: 400; line-height: 1.4;
+}
+.query-field input:placeholder-shown + .query-hint { visibility: visible; }
 
 .tool-field span {
   display: block;

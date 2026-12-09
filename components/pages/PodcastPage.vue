@@ -1511,17 +1511,17 @@ onBeforeUnmount(async () => {
    · 節目標頭、綠色播放鍵、集數清單、底部播放列（含 15/30 秒跳轉與變速）
    ============================================================ */
 .podcast-page {
-  --pc-green: #1db954;
-  --pc-green-hi: #1ed760;
-  --pc-bg: #121212;
-  --pc-bg-2: #181818;
-  --pc-bg-3: #242424;
-  --pc-bg-4: #2c2c2c;
-  --pc-line: rgba(255, 255, 255, 0.09);
-  --pc-text: #ffffff;
-  --pc-text-2: #b3b3b3;
-  --pc-text-3: #7d7d7d;
-  --pc-danger: #f15e6c;
+  --pc-green: var(--primary-solid);
+  --pc-green-hi: var(--primary-solid-hover);
+  --pc-bg: var(--bg-surface);
+  --pc-bg-2: var(--section-tint);
+  --pc-bg-3: var(--bg-muted);
+  --pc-bg-4: var(--bg-inset);
+  --pc-line: var(--border-subtle);
+  --pc-text: var(--text-primary);
+  --pc-text-2: var(--text-secondary);
+  --pc-text-3: var(--text-muted);
+  --pc-danger: var(--danger-text);
 
   position: relative;
   display: flex;
@@ -1553,10 +1553,11 @@ onBeforeUnmount(async () => {
   align-items: flex-end;
   gap: var(--sp-5);
   padding: var(--sp-8) var(--sp-6) var(--sp-5);
-  background: linear-gradient(180deg, #4a2f6b 0%, #2c1f43 42%, var(--pc-bg) 100%);
+  background: var(--section-tint);
 }
 
 .pc-hero-art {
+  color: var(--masthead-ink);
   flex: 0 0 auto;
   width: 168px;
   height: 168px;
@@ -1564,8 +1565,8 @@ onBeforeUnmount(async () => {
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #3d3d3d, #1a1a1a);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  background: var(--masthead);
+  box-shadow: var(--elevation-1);
 }
 
 .pc-hero-img {
@@ -1625,7 +1626,7 @@ onBeforeUnmount(async () => {
   place-items: center;
   border-radius: 50%;
   background: var(--pc-green);
-  color: #06120b;
+  color: var(--on-primary);
   font-family: var(--font-display);
   font-size: 0.6875rem;
   font-weight: 700;
@@ -1650,7 +1651,7 @@ onBeforeUnmount(async () => {
   border: none;
   border-radius: 50%;
   background: var(--pc-green);
-  color: #06120b;
+  color: var(--on-primary);
   font-size: 1.25rem;
   padding-left: 3px;
   cursor: pointer;
@@ -1742,7 +1743,7 @@ onBeforeUnmount(async () => {
 
 .select-all-label input,
 .card-checkbox {
-  accent-color: var(--pc-green);
+  accent-color: var(--primary-text);
   cursor: pointer;
 }
 
@@ -1833,7 +1834,7 @@ onBeforeUnmount(async () => {
   height: 26px;
   border-radius: 50%;
   border: 3px solid var(--pc-bg-4);
-  border-top-color: var(--pc-green);
+  border-top-color: var(--primary-text);
   animation: pcSpin 0.8s linear infinite;
 }
 
@@ -1877,7 +1878,7 @@ onBeforeUnmount(async () => {
 }
 
 .podcast-card.is-current .card-title {
-  color: var(--pc-green);
+  color: var(--primary-text);
 }
 
 .pc-ep-art {
@@ -1938,7 +1939,7 @@ onBeforeUnmount(async () => {
   padding: 2px 8px;
   border-radius: var(--radius-full);
   background: rgba(29, 185, 84, 0.16);
-  color: var(--pc-green);
+  color: var(--primary-text);
 }
 
 .pc-type-badge {
@@ -1955,7 +1956,7 @@ onBeforeUnmount(async () => {
   padding: 2px 8px;
   border-radius: var(--radius-full);
   background: var(--pc-green);
-  color: #06120b;
+  color: var(--on-primary);
   font-weight: 600;
 }
 
@@ -1996,7 +1997,7 @@ onBeforeUnmount(async () => {
 
 .pc-ep-play:hover:not(:disabled) {
   background: var(--pc-green);
-  color: #06120b;
+  color: var(--on-primary);
   transform: scale(1.03);
 }
 
@@ -2099,7 +2100,7 @@ onBeforeUnmount(async () => {
 .inline-input:focus,
 .inline-textarea:focus {
   outline: none;
-  border-color: var(--pc-green);
+  border-color: var(--primary-text);
   box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.2);
 }
 
@@ -2133,8 +2134,8 @@ onBeforeUnmount(async () => {
 }
 
 .btn-inline-upload:hover:not(:disabled) {
-  border-color: var(--pc-green);
-  color: var(--pc-green);
+  border-color: var(--primary-text);
+  color: var(--primary-text);
 }
 
 .btn-inline-upload:disabled {
@@ -2163,7 +2164,7 @@ onBeforeUnmount(async () => {
   border-radius: var(--radius-full);
   border: none;
   background: var(--pc-green);
-  color: #06120b;
+  color: var(--on-primary);
   font-size: var(--text-sm);
   font-weight: 700;
   cursor: pointer;
@@ -2390,7 +2391,7 @@ onBeforeUnmount(async () => {
 .pc-volume {
   width: 90px;
   height: 4px;
-  accent-color: var(--pc-green);
+  accent-color: var(--primary-text);
   cursor: pointer;
 }
 
@@ -2428,7 +2429,7 @@ onBeforeUnmount(async () => {
   height: 32px;
   border-radius: 50%;
   border: 3px solid var(--pc-bg-4);
-  border-top-color: var(--pc-green);
+  border-top-color: var(--primary-text);
   animation: pcSpin 0.8s linear infinite;
 }
 
@@ -2481,7 +2482,7 @@ onBeforeUnmount(async () => {
 
 .stat-ok {
   background: rgba(29, 185, 84, 0.16);
-  color: var(--pc-green);
+  color: var(--primary-text);
 }
 
 .stat-fail {
@@ -2579,7 +2580,7 @@ onBeforeUnmount(async () => {
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--pc-green);
+  border-color: var(--primary-text);
   box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.2);
 }
 
@@ -2639,14 +2640,14 @@ onBeforeUnmount(async () => {
 
 .btn-primary {
   background: var(--pc-green);
-  border-color: var(--pc-green);
-  color: #06120b;
+  border-color: var(--primary-text);
+  color: var(--on-primary);
   font-weight: 700;
 }
 
 .btn-primary:hover {
   background: var(--pc-green-hi);
-  color: #06120b;
+  color: var(--on-primary);
 }
 
 .btn-upload {

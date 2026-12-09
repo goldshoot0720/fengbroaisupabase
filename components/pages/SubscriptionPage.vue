@@ -20,13 +20,13 @@
           <option value="overdue">已過期優先</option>
           <option value="name">服務名稱</option>
         </select>
-        <select v-model="selectedYear" class="date-filter-select">
+        <select v-model="selectedYear" class="date-filter-select" aria-label="年份">
           <option value="">全部年份</option>
           <option v-for="year in availableYears" :key="year" :value="String(year)">
             {{ year }} 年
           </option>
         </select>
-        <select v-model="selectedMonth" class="date-filter-select">
+        <select v-model="selectedMonth" class="date-filter-select" aria-label="月份">
           <option value="">全部月份</option>
           <option value="none">無月份</option>
           <option v-for="month in 12" :key="month" :value="String(month)">
@@ -2088,5 +2088,15 @@ defineExpose({ subscriptions, totalMonthlyCost })
   .sub-table td { min-width: 0 !important; padding: var(--spacing-xs) 0; border: 0; }
   .sub-table .col-actions { display: flex; justify-content: flex-end; gap: var(--spacing-xs); padding-top: var(--spacing-sm); border-top: 1px solid var(--border-subtle); }
   .service-note { max-width: 100%; }
+}
+@media (max-width: 768px) {
+  .actions-bar .date-filters, .actions-bar .filter-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+    width: 100%;
+  }
+  .date-filters .date-filter-select { width: 100%; min-width: 0; padding: var(--sp-2); }
+  .date-filters select:first-child { grid-column: 1 / -1; }
 }
 </style>

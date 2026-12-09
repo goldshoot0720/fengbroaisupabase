@@ -45,7 +45,7 @@ const pages = [
       { id: 'tools:manual', tool: 'manual', name: '手動紀錄' },
       { id: 'tools:phone', tool: 'phone', name: '手機比價' },
       { id: 'tools:tube', tool: 'tube', name: '鋒兄 Tube' },
-      { id: 'tools:finance', tool: 'finance', name: '金融' },
+      { id: 'tools:finance', tool: 'finance', name: '鋒兄金融' },
       { id: 'tools:news', tool: 'news', name: '新聞' },
       { id: 'tools:image-voice', tool: 'image-voice', name: '圖片語音成片' },
       { id: 'tools:image-convert', tool: 'image-convert', name: '圖片格式轉換' },

@@ -1,0 +1,60 @@
+/* Shared surfaces for management pages and their nested tools. */
+.page-content .page-body,
+.page-content .search-area,
+.page-content .tool-panel > *,
+.page-content .tool-panel__header > * {
+  min-width: 0;
+}
+
+.page-content .actions-bar,
+.page-content .summary-bar,
+.page-content .page-lead {
+  border: var(--hairline);
+  border-radius: var(--card-radius);
+  padding: var(--sp-4);
+}
+.page-content .actions-bar { background: var(--bg-surface); gap: var(--sp-3); }
+.page-content .summary-bar,
+.page-content .page-lead {
+  background: var(--section-tint);
+  color: var(--text-secondary);
+}
+.page-content .page-lead { border-inline-start: var(--sp-1) solid var(--primary-strong); }
+.page-content .actions-bar .search-area { min-width: min(100%, 12rem); }
+.page-content .actions-bar :is(input, select, button, .btn-import) {
+  border-radius: var(--control-radius);
+}
+.page-content .actions-bar :is(.btn-export, .btn-import) {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-height: var(--control-h); padding: var(--sp-2) var(--sp-3);
+  background: var(--section-tint); border: var(--hairline);
+  color: var(--primary-text); font-size: var(--text-sm); font-weight: 600;
+}
+.page-content :is(.tool-panel, .tools-hero, .settings-section, .table-container) {
+  border: var(--hairline);
+  border-radius: var(--card-radius);
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+.page-content .tools-hero {
+  padding: var(--sp-5);
+  border-inline-start: var(--sp-1) solid var(--primary-strong);
+  background: var(--section-tint);
+}
+.page-content .tools-hero h2 { font-size: var(--text-2xl); }
+.page-content .tool-panel { padding: var(--card-pad); }
+.page-content .tool-panel__header { flex-wrap: wrap; gap: var(--sp-3); }
+.page-content .tool-panel :is(.tool-primary-btn, .tool-secondary-btn) { border-radius: var(--control-radius); }
+.page-content .ybc-log { color: var(--masthead-ink); background: var(--masthead); }
+.page-content th { background-color: var(--section-tint); color: var(--text-secondary); }
+.page-content table :is(th, td) { border-color: var(--border-subtle); }
+
+@media (max-width: 768px) {
+  .page-content .actions-bar, .page-content .summary-bar,
+  .page-content .page-lead, .page-content .tool-panel { padding: var(--sp-3); }
+  .page-content .actions-bar > :is(.search-area, .csv-actions) { width: 100%; }
+  .page-content .subscription-management .csv-actions {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2);
+  }
+  .page-content .actions-bar :is(select, button, .btn-import) { min-height: var(--mobile-touch); }
+}

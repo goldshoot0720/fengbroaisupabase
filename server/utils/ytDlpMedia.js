@@ -10,27 +10,11 @@ import { tmpdir } from 'node:os'
 import { basename, delimiter, dirname, join } from 'node:path'
 import { platform } from 'node:os'
 import JSZip from 'jszip'
+import { isAllowedMediaUrl, isBilibiliHost, normalizeMediaUrl } from '../../utils/mediaUrl.js'
+export { isAllowedMediaUrl, normalizeMediaUrl } from '../../utils/mediaUrl.js'
 
 const URL_INPUT_COUNTS = [1, 3, 7]
 const OUTPUT_FORMATS = ['mp3', 'mp4']
-const MP4_QUALITIES = ['1080p', '4k']
-
-const YOUTUBE_HOSTS = new Set([
-  'youtube.com',
-  'www.youtube.com',
-  'm.youtube.com',
-  'music.youtube.com',
-  'youtu.be',
-  'www.youtu.be'
-])
-
-const BILIBILI_HOSTS = new Set([
-  'bilibili.com',
-  'www.bilibili.com',
-  'm.bilibili.com',
-  'b23.tv',
-  'www.b23.tv'
-])
 
 export function normalizeUrlInputCount(n) {
   const v = Number(n)
@@ -44,54 +28,9 @@ export function normalizeOutputFormat(fmt) {
 
 export function normalizeMp4Quality(q) {
   const s = String(q || '1080p').toLowerCase()
+  if (s === '720p') return '720p'
   if (s === '4k' || s === '2160p') return '4k'
   return '1080p'
-}
-
-export function isAllowedMediaUrl(raw) {
-  try {
-    const u = new URL(String(raw || '').trim())
-    if (!/^https?:$/i.test(u.protocol)) return false
-    const host = u.hostname.toLowerCase()
-    if (YOUTUBE_HOSTS.has(host)) return true
-    if (BILIBILI_HOSTS.has(host)) return true
-    if (host.endsWith('.youtube.com') || host.endsWith('.bilibili.com')) return true
-    return false
-  } catch {
-    return false
-  }
-}
-
-export function normalizeMediaUrl(raw) {
-  const url = String(raw || '').trim()
-  try {
-    const uri = new URL(url)
-    if (!isBilibiliHost(uri.hostname)) return url
-    const tracking = new Set([
-      'spm_id_from',
-      'from_spmid',
-      'vd_source',
-      'share_source',
-      'share_medium',
-      'share_plat',
-      'share_session_id',
-      'unique_k'
-    ])
-    const kept = []
-    uri.searchParams.forEach((value, key) => {
-      if (!tracking.has(key.toLowerCase())) kept.push([key, value])
-    })
-    uri.search = ''
-    for (const [k, v] of kept) uri.searchParams.append(k, v)
-    return uri.toString()
-  } catch {
-    return url
-  }
-}
-
-function isBilibiliHost(host) {
-  const h = String(host || '').toLowerCase()
-  return h === 'b23.tv' || h.endsWith('bilibili.com')
 }
 
 async function fileExists(path) {
@@ -166,8 +105,8 @@ export async function getToolStatus() {
 }
 
 function getMp4FormatSelector(quality) {
-  const maxHeight = quality === '4k' ? 2160 : 1080
-  return `bestvideo*[height<=${maxHeight}]+bestaudio/best[height<=${maxHeight}]/best`
+  const maxHeight = { '4k': 2160, '720p': 720, '1080p': 1080 }[quality]
+  return `bestvideo*[height<=${maxHeight}]+bestaudio/best[vcodec!=none][height<=${maxHeight}]`
 }
 
 /**
@@ -179,6 +118,7 @@ function runProcess(file, args, opts = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(file, args, {
       windowsHide: true,
+      signal: opts.signal,
       env: {
         ...process.env,
         PYTHONIOENCODING: 'utf-8',
@@ -244,6 +184,7 @@ export async function convertOneUrl({
   mp4Quality,
   ytDlpPath,
   ffmpegPath,
+  signal,
   onLog
 }) {
   const outputFormat = normalizeOutputFormat(format)
@@ -255,12 +196,12 @@ export async function convertOneUrl({
   const args = []
 
   if (outputFormat === 'mp4') {
-    args.push('--format', getMp4FormatSelector(quality), '--merge-output-format', 'mp4')
+    args.push('--format', getMp4FormatSelector(quality), '--merge-output-format', 'mp4', '--remux-video', 'mp4')
   } else {
     args.push('--extract-audio', '--audio-format', 'mp3', '--audio-quality', '0')
   }
 
-  args.push('--encoding', 'utf-8')
+  args.push('--encoding', 'utf-8', '--newline')
   args.push('--ffmpeg-location', ffmpegDir)
   args.push('--write-subs', '--write-auto-subs')
   args.push('--sub-langs', 'zh.*,zh-Hans,zh-Hant,zh-CN,zh-TW,zh')
@@ -293,15 +234,12 @@ export async function convertOneUrl({
   onLog?.(`$ yt-dlp ${args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`)
 
   const before = new Set(await listFilesRecursive(outDir))
-  const code = await runProcess(ytDlpPath, args, { onLog })
+  const code = await runProcess(ytDlpPath, args, { onLog, signal })
   const after = await listFilesRecursive(outDir)
-  const files = after.filter((f) => !before.has(f) && isMediaOrSubFile(f))
+  const files = code === 0 ? after.filter(f => !before.has(f) && !/\.f\d+\.[^.]+$/i.test(f) &&
+    (f.toLowerCase().endsWith('.' + outputFormat) || /\.(srt|vtt)$/i.test(f))) : []
 
   return { code, files }
-}
-
-function isMediaOrSubFile(path) {
-  return /\.(mp3|mp4|m4a|webm|mkv|srt|vtt|jpg|png|webp)$/i.test(path)
 }
 
 async function listFilesRecursive(dir) {
@@ -344,9 +282,7 @@ export async function convertMediaUrls(options) {
 
   const format = normalizeOutputFormat(options.format)
   const mp4Quality = normalizeMp4Quality(options.mp4Quality)
-  const urls = [...new Set((options.urls || []).map((u) => String(u || '').trim()).filter(Boolean))]
-    .map(normalizeMediaUrl)
-    .filter(isAllowedMediaUrl)
+  const urls = [...new Set((options.urls || []).filter(isAllowedMediaUrl).map(normalizeMediaUrl))]
 
   if (!urls.length) {
     throw new Error('請至少輸入一個有效的 YouTube 或 Bilibili 網址')
@@ -357,16 +293,18 @@ export async function convertMediaUrls(options) {
 
   const workDir = await mkdtemp(join(tmpdir(), 'fengbro-ytdlp-'))
   const logs = []
+  let item = 0
   const onLog = (line) => {
     logs.push(line)
-    options.onLog?.(line)
+    if (logs.length > 500) logs.shift()
+    options.onLog?.(line, item, urls.length)
   }
 
   onLog(`yt-dlp: ${status.ytDlp}`)
   onLog(`ffmpeg: ${status.ffmpeg}`)
   onLog(`ffprobe: ${status.ffprobe}`)
   onLog(`輸出格式: ${format.toUpperCase()}`)
-  if (format === 'mp4') onLog(`MP4 畫質: ${mp4Quality === '4k' ? '4K' : '1080p'}`)
+  if (format === 'mp4') onLog(`MP4 畫質: ${mp4Quality.toUpperCase()}`)
   onLog(`準備轉換 ${urls.length} 個項目`)
 
   /** @type {string[]} */
@@ -375,6 +313,8 @@ export async function convertMediaUrls(options) {
 
   try {
     for (let i = 0; i < urls.length; i++) {
+      options.signal?.throwIfAborted()
+      item = i + 1
       const url = urls[i]
       onLog('')
       onLog(`[${i + 1}/${urls.length}] ${url}`)
@@ -389,9 +329,10 @@ export async function convertMediaUrls(options) {
           mp4Quality,
           ytDlpPath: status.ytDlp,
           ffmpegPath: status.ffmpeg,
+          signal: options.signal,
           onLog
         })
-        if (code === 0 && files.length) {
+        if (code === 0 && files.some(f => f.toLowerCase().endsWith('.' + format))) {
           success += 1
           allFiles.push(...files)
           onLog(`[${i + 1}/${urls.length}] 完成（${files.length} 個檔案）`)
@@ -409,9 +350,8 @@ export async function convertMediaUrls(options) {
       throw err
     }
 
-    // Prefer main media files for packaging
-    const mediaFiles = allFiles.filter((f) => /\.(mp3|mp4)$/i.test(f))
-    const packFiles = mediaFiles.length ? mediaFiles : allFiles
+    onLog('正在打包成品…')
+    const packFiles = allFiles
 
     if (packFiles.length === 1) {
       const filePath = packFiles[0]

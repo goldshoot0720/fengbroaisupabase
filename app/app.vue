@@ -447,6 +447,9 @@ const {
   closeSidebar
 } = useNavigation()
 const route = useRoute()
+if (!['/', '/about', '/about/'].includes(route.path)) {
+  throw createError({ statusCode: 404, statusMessage: 'Page not found' })
+}
 const pageFromRoute = computed(() => {
   if (route.path === '/about') return 'about'
   const raw = route.query.page
@@ -716,23 +719,23 @@ watch(currentPage, async () => {
 
 .app-container {
   display: block;
-  width: min(1720px, 100%);
+  width: min(var(--workspace-width), 100%);
   margin: 0 auto;
-  padding: clamp(0.65rem, 1vw, 1rem);
+  padding: var(--sp-4) var(--sp-6);
 }
 
 .main-content {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--sp-4);
   min-height: 100vh;
 }
 
 .page-content {
   flex: 1;
   width: 100%;
-  padding: 0.6rem 0.35rem 1.75rem;
+  padding: 0 0 var(--sp-8);
   overflow: visible;
   background: transparent;
   transition: color, background-color, border-color, box-shadow, opacity, transform var(--transition-normal);
@@ -742,7 +745,7 @@ watch(currentPage, async () => {
 
 /* 響應式設計 */
 @media (min-width: 1200px) {
-  .page-content { padding: 0.65rem 0.45rem 1.75rem; }
+  .page-content { padding: 0 0 var(--sp-8); }
 }
 
 @media (min-width: 769px) and (max-width: 1199px) {

@@ -5,7 +5,7 @@
 
 /* ============================================================
    鋒兄 AI — Design tokens
-   語彙：Supabase 品牌綠 (#3ECF8E) + studio 深灰 (#1C1C1C)。
+   語彙：Supabase 品牌綠 (#3ECF8E) + studio 深灰 (#10251B)。
    中性紙面、髮絲線分隔，重點色只給「可按的」與「要注意的」。
    陰影只留給真正浮起來的層（彈窗、下拉、Toast）。
 
@@ -17,30 +17,35 @@
 
 :root {
   color-scheme: light;
+  --masthead: #123E30;
+  --masthead-ink: #F2FAF2;
+  --masthead-muted: #BCDBCA;
+  --workspace-width: 90rem;
+  --section-tint: color-mix(in srgb, var(--bg-muted) 66%, var(--bg-surface));
 
   /* ——— Neutrals：中性紙，帶極微綠偏，呼應品牌色 ——— */
-  --bg-canvas: #F5F6F5;                    /* 紙 */
+  --bg-canvas: #F0F5F0;                    /* 紙 */
   --bg-surface: #FFFFFF;                   /* 卡面 */
-  --bg-muted: #ECEEEC;                     /* 次層 */
-  --bg-inset: #E6E9E6;                     /* 凹槽 / 輸入框底 */
+  --bg-muted: #E4EFE6;                     /* 次層 */
+  --bg-inset: #D7E6DB;                     /* 凹槽 / 輸入框底 */
   --bg-elevated: var(--bg-surface);
   --bg-page: var(--bg-canvas);
   --surface-product: var(--bg-surface);
   --surface-brand: var(--bg-surface);
   --surface-inset: var(--bg-inset);
-  --surface-strong: #1C1C1C;               /* Supabase studio 深灰面板 */
+  --surface-strong: #10251B;               /* Supabase studio 深灰面板 */
 
   /* 互動用的中性覆蓋（hover / active）：不換底色，只疊一層薄墨 */
   --surface-hover: color-mix(in oklab, var(--text-primary) 5%, transparent);
   --surface-active: color-mix(in oklab, var(--text-primary) 9%, transparent);
 
-  --text-primary: #171717;
-  --text-secondary: #4E534F;
-  --text-muted: #7C817D;
-  --text-inverse: #F5F6F5;
+  --text-primary: #192F25;
+  --text-secondary: #435E50;
+  --text-muted: #586F62;
+  --text-inverse: #F0F5F0;
 
-  --border-subtle: #E4E7E4;
-  --border-strong: #CFD4D0;
+  --border-subtle: #CDDED2;
+  --border-strong: #A7C3B2;
   --border-default: var(--border-subtle);
   --shadow-border: 0 0 0 1px var(--border-subtle);
   --hairline: 1px solid var(--border-subtle);
@@ -57,7 +62,7 @@
   /* ——— Accent：Supabase 綠是唯一主角 ——— */
   --primary: #3ECF8E;                      /* 表達色：圖示、邊框、選中、實心塊 */
   --primary-hover: #24996B;                /* 當文字／連結 hover 用，壓深才讀得到 */
-  --primary-strong: #10775A;               /* 紙面上的重點文字 */
+  --primary-strong: #116746;               /* 紙面上的重點文字 */
   --primary-muted: color-mix(in oklab, var(--primary) 16%, transparent);
   --primary-light: var(--primary-muted);
   --primary-ring: color-mix(in oklab, var(--primary) 42%, transparent);
@@ -84,7 +89,7 @@
   /* ——— On-tint text ———
      語意色當「文字」用時壓深一階，在紙面與 -light 淡染底上都過 AA。
      深色模式反過來提亮；配對關係不變（-light 底 + -text 字）。 */
-  --primary-text: #10775A;
+  --primary-text: #116746;
   --success-text: #14724D;
   --warning-text: #8A5C13;
   --danger-text: #963526;
@@ -106,7 +111,7 @@
   --danger-solid-hover: #91311F;
   --info-solid: #35608A;
   --info-solid-hover: #2C5075;
-  --neutral-solid: #4E534F;
+  --neutral-solid: #435E50;
   --neutral-solid-hover: #3E423F;
   --on-solid: #FBFCFB;
 
@@ -250,29 +255,30 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #1C1C1C;
-  --bg-surface: #222222;
-  --bg-muted: #2A2A2A;
-  --bg-inset: #1A1A1A;
-  --bg-elevated: #2E2E2E;
+  --masthead: #133727;
+  --bg-canvas: #10251B;
+  --bg-surface: #172F23;
+  --bg-muted: #203D2D;
+  --bg-inset: #0F2018;
+  --bg-elevated: #2C4938;
   --surface-product: var(--bg-surface);
   --surface-brand: var(--bg-surface);
   --surface-inset: var(--bg-inset);
-  --surface-strong: #EDEDED;
+  --surface-strong: #E9F5EC;
 
   --surface-hover: color-mix(in oklab, #FFFFFF 7%, transparent);
   --surface-active: color-mix(in oklab, #FFFFFF 12%, transparent);
 
-  --text-primary: #EDEDED;
-  --text-secondary: #B4B4B4;
-  --text-muted: #808080;
-  --text-inverse: #1C1C1C;
+  --text-primary: #E9F5EC;
+  --text-secondary: #BBCEC0;
+  --text-muted: #A2BAAA;
+  --text-inverse: #10251B;
 
-  --border-subtle: #2E2E2E;
-  --border-strong: #3F3F3F;
+  --border-subtle: #2C4938;
+  --border-strong: #466550;
   --shadow-border: 0 0 0 1px var(--border-subtle);
 
-  --sidebar-bg: #1A1A1A;
+  --sidebar-bg: #0F2018;
   --sidebar-text: var(--text-primary);
   --sidebar-panel: var(--bg-surface);
   --sidebar-border: var(--border-subtle);
@@ -298,7 +304,7 @@
   --danger-solid-hover: #C04532;
   --info-solid: #35608A;
   --info-solid-hover: #3F719F;
-  --neutral-solid: #4E534F;
+  --neutral-solid: #435E50;
   --neutral-solid-hover: #5E635F;
   --accent: #34B27B;
   --accent-light: color-mix(in oklab, var(--accent) 20%, transparent);

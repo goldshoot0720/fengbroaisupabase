@@ -1851,17 +1851,17 @@ onBeforeUnmount(async () => {
    · 漸層歌單標頭、綠色大播放鍵、曲目表、底部播放列、歌詞面板
    ============================================================ */
 .music-db-page {
-  --sp-green: #1db954;
-  --sp-green-hi: #1ed760;
-  --sp-bg: #121212;
-  --sp-bg-2: #181818;
-  --sp-bg-3: #242424;
-  --sp-bg-4: #2a2a2a;
-  --sp-line: rgba(255, 255, 255, 0.09);
-  --sp-text: #ffffff;
-  --sp-text-2: #b3b3b3;
-  --sp-text-3: #7d7d7d;
-  --sp-danger: #f15e6c;
+  --sp-green: var(--primary-solid);
+  --sp-green-hi: var(--primary-solid-hover);
+  --sp-bg: var(--bg-surface);
+  --sp-bg-2: var(--section-tint);
+  --sp-bg-3: var(--bg-muted);
+  --sp-bg-4: var(--bg-inset);
+  --sp-line: var(--border-subtle);
+  --sp-text: var(--text-primary);
+  --sp-text-2: var(--text-secondary);
+  --sp-text-3: var(--text-muted);
+  --sp-danger: var(--danger-text);
 
   position: relative;
   display: flex;
@@ -1881,10 +1881,11 @@ onBeforeUnmount(async () => {
   align-items: flex-end;
   gap: var(--sp-5);
   padding: var(--sp-8) var(--sp-6) var(--sp-5);
-  background: linear-gradient(180deg, #2f6b45 0%, #23472f 40%, var(--sp-bg) 100%);
+  background: var(--section-tint);
 }
 
 .sp-hero-art {
+  color: var(--masthead-ink);
   flex: 0 0 auto;
   width: 168px;
   height: 168px;
@@ -1892,8 +1893,8 @@ onBeforeUnmount(async () => {
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #3d3d3d, #1a1a1a);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  background: var(--masthead);
+  box-shadow: var(--elevation-1);
 }
 
 .sp-hero-img {
@@ -1904,7 +1905,7 @@ onBeforeUnmount(async () => {
 
 .sp-hero-note {
   font-size: 3.5rem;
-  color: var(--sp-text-3);
+  color: var(--masthead-muted);
 }
 
 .sp-hero-copy {
@@ -1954,7 +1955,7 @@ onBeforeUnmount(async () => {
   place-items: center;
   border-radius: 50%;
   background: var(--sp-green);
-  color: #06120b;
+  color: var(--on-primary);
   font-family: var(--font-display);
   font-size: 0.6875rem;
   font-weight: 700;
@@ -1979,7 +1980,7 @@ onBeforeUnmount(async () => {
   border: none;
   border-radius: 50%;
   background: var(--sp-green);
-  color: #06120b;
+  color: var(--on-primary);
   font-size: 1.25rem;
   padding-left: 3px;
   cursor: pointer;
@@ -2017,7 +2018,7 @@ onBeforeUnmount(async () => {
 }
 
 .sp-ghost-btn.active {
-  color: var(--sp-green);
+  color: var(--primary-text);
 }
 
 .sp-actions-spacer {
@@ -2075,7 +2076,7 @@ onBeforeUnmount(async () => {
 
 .select-all-label input,
 .card-checkbox {
-  accent-color: var(--sp-green);
+  accent-color: var(--primary-text);
   cursor: pointer;
 }
 
@@ -2168,7 +2169,7 @@ onBeforeUnmount(async () => {
 }
 
 .cache-info strong {
-  color: var(--sp-green);
+  color: var(--primary-text);
   font-family: var(--font-mono);
 }
 
@@ -2212,8 +2213,8 @@ onBeforeUnmount(async () => {
 }
 
 .btn-cache-all:hover:not(:disabled) {
-  border-color: var(--sp-green);
-  color: var(--sp-green);
+  border-color: var(--primary-text);
+  color: var(--primary-text);
 }
 
 .btn-clear-cache:hover {
@@ -2248,7 +2249,7 @@ onBeforeUnmount(async () => {
   height: 18px;
   border-radius: 50%;
   border: 2px solid var(--sp-bg-4);
-  border-top-color: var(--sp-green);
+  border-top-color: var(--primary-text);
   animation: spSpin 0.8s linear infinite;
 }
 
@@ -2312,7 +2313,7 @@ onBeforeUnmount(async () => {
 }
 
 .sp-track.is-current .sp-track-name {
-  color: var(--sp-green);
+  color: var(--primary-text);
 }
 
 .sp-track.is-selected {
@@ -2479,8 +2480,8 @@ onBeforeUnmount(async () => {
 
 .lang-chip.active {
   background: var(--sp-green);
-  border-color: var(--sp-green);
-  color: #06120b;
+  border-color: var(--primary-text);
+  color: var(--on-primary);
   font-weight: 600;
 }
 
@@ -2503,7 +2504,7 @@ onBeforeUnmount(async () => {
 
 .badge-category {
   background: rgba(29, 185, 84, 0.16);
-  color: var(--sp-green);
+  color: var(--primary-text);
 }
 
 .badge-type {
@@ -2558,11 +2559,11 @@ onBeforeUnmount(async () => {
 }
 
 .btn-icon.save:hover {
-  color: var(--sp-green);
+  color: var(--primary-text);
 }
 
 .btn-cached {
-  color: var(--sp-green);
+  color: var(--primary-text);
 }
 
 /* ══════════ 歌詞面板 ══════════ */
@@ -2572,7 +2573,7 @@ onBeforeUnmount(async () => {
   gap: var(--sp-3);
   padding: var(--sp-4);
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #1f3d2b, var(--sp-bg-2) 55%);
+  background: var(--section-tint);
   border: 1px solid var(--sp-line);
   max-height: 70vh;
   overflow-y: auto;
@@ -2734,7 +2735,7 @@ onBeforeUnmount(async () => {
 }
 
 .sp-t-btn.active {
-  color: var(--sp-green);
+  color: var(--primary-text);
 }
 
 .sp-t-btn--play {
@@ -2824,7 +2825,7 @@ onBeforeUnmount(async () => {
 .sp-volume {
   width: 96px;
   height: 4px;
-  accent-color: var(--sp-green);
+  accent-color: var(--primary-text);
   cursor: pointer;
 }
 
@@ -2897,7 +2898,7 @@ onBeforeUnmount(async () => {
 
 .inline-input:focus {
   outline: none;
-  border-color: var(--sp-green);
+  border-color: var(--primary-text);
   box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.2);
 }
 
@@ -2932,8 +2933,8 @@ onBeforeUnmount(async () => {
 }
 
 .btn-inline-upload-music:hover {
-  border-color: var(--sp-green);
-  color: var(--sp-green);
+  border-color: var(--primary-text);
+  color: var(--primary-text);
 }
 
 .btn-inline-upload-music.disabled {
@@ -3025,7 +3026,7 @@ onBeforeUnmount(async () => {
   height: 32px;
   border-radius: 50%;
   border: 3px solid var(--sp-bg-4);
-  border-top-color: var(--sp-green);
+  border-top-color: var(--primary-text);
   animation: spSpin 0.8s linear infinite;
 }
 
@@ -3078,7 +3079,7 @@ onBeforeUnmount(async () => {
 
 .stat-ok {
   background: rgba(29, 185, 84, 0.16);
-  color: var(--sp-green);
+  color: var(--primary-text);
 }
 
 .stat-fail {
@@ -3175,7 +3176,7 @@ onBeforeUnmount(async () => {
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--sp-green);
+  border-color: var(--primary-text);
   box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.2);
 }
 
@@ -3201,8 +3202,8 @@ onBeforeUnmount(async () => {
 }
 
 .btn-upload:hover:not(:disabled) {
-  border-color: var(--sp-green);
-  color: var(--sp-green);
+  border-color: var(--primary-text);
+  color: var(--primary-text);
 }
 
 .btn-upload:disabled {
@@ -3213,7 +3214,7 @@ onBeforeUnmount(async () => {
 .upload-progress {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--sp-green);
+  color: var(--primary-text);
 }
 
 .file-preview,
@@ -3270,7 +3271,7 @@ onBeforeUnmount(async () => {
   border-radius: var(--radius-full);
   border: none;
   background: var(--sp-green);
-  color: #06120b;
+  color: var(--on-primary);
   font-size: var(--text-sm);
   font-weight: 700;
   cursor: pointer;

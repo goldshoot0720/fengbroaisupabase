@@ -1561,20 +1561,20 @@ useHead({
    · 幾乎無彩、髮絲線、pastel 標籤、hover 才浮現的操作
    ============================================================ */
 .note-page {
-  --nb-bg: #ffffff;
-  --nb-sidebar: #f7f7f5;
-  --nb-hover: rgba(55, 53, 47, 0.06);
-  --nb-active: rgba(55, 53, 47, 0.1);
-  --nb-line: rgba(55, 53, 47, 0.12);
-  --nb-line-soft: rgba(55, 53, 47, 0.07);
-  --nb-text: #37352f;
-  --nb-text-2: #6b6960;
-  --nb-text-3: #9b9a97;
-  --nb-blue: #2383e2;
-  --nb-red: #eb5757;
-  --nb-yellow: #fbf3db;
-  --nb-yellow-text: #8a6d20;
-  --nb-tag-bg: rgba(55, 53, 47, 0.08);
+  --nb-bg: var(--bg-surface);
+  --nb-sidebar: var(--section-tint);
+  --nb-hover: var(--surface-hover);
+  --nb-active: var(--primary-light);
+  --nb-line: var(--border-strong);
+  --nb-line-soft: var(--border-subtle);
+  --nb-text: var(--text-primary);
+  --nb-text-2: var(--text-secondary);
+  --nb-text-3: var(--text-muted);
+  --nb-blue: var(--primary-text);
+  --nb-red: var(--danger-text);
+  --nb-yellow: var(--warning-light);
+  --nb-yellow-text: var(--warning-text);
+  --nb-tag-bg: var(--bg-inset);
 
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
@@ -1588,20 +1588,6 @@ useHead({
   font-family: var(--font-body);
 }
 
-.dark .note-page {
-  --nb-bg: #191919;
-  --nb-sidebar: #202020;
-  --nb-hover: rgba(255, 255, 255, 0.055);
-  --nb-active: rgba(255, 255, 255, 0.1);
-  --nb-line: rgba(255, 255, 255, 0.13);
-  --nb-line-soft: rgba(255, 255, 255, 0.08);
-  --nb-text: #e9e9e7;
-  --nb-text-2: #a5a49f;
-  --nb-text-3: #7b7a76;
-  --nb-yellow: #3a2f14;
-  --nb-yellow-text: #e5c07b;
-  --nb-tag-bg: rgba(255, 255, 255, 0.09);
-}
 
 /* ══════════ 側欄 ══════════ */
 .nb-sidebar {
@@ -2874,7 +2860,8 @@ useHead({
     flex-direction: row;
     align-items: center;
     gap: var(--sp-3);
-    overflow-x: auto;
+    flex-wrap: wrap;
+    min-width: 0;
     border-right: none;
     border-bottom: 1px solid var(--nb-line-soft);
   }
@@ -2885,6 +2872,7 @@ useHead({
 
   .nb-nav {
     flex-direction: row;
+    flex-wrap: wrap;
   }
 
   .nb-nav-item {

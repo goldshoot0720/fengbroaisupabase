@@ -1,8 +1,11 @@
+import { once } from 'node:events'
+import { PassThrough } from 'node:stream'
 import { createError, getHeader, readBody, sendStream, setHeader } from 'h3'
 import {
   cleanupWorkDir,
   convertMediaUrls,
   isAllowedMediaUrl,
+  normalizeMp4Quality,
   openFileStream
 } from '../../../utils/ytDlpMedia'
 
@@ -29,10 +32,58 @@ export default defineEventHandler(async (event) => {
   }
 
   const format = body?.format === 'mp4' ? 'mp4' : 'mp3'
-  const mp4Quality = body?.mp4Quality === '4k' || body?.mp4Quality === '4K' ? '4k' : '1080p'
+  const mp4Quality = normalizeMp4Quality(body?.mp4Quality)
 
-  // Optional: reject giant payloads early
   const accept = getHeader(event, 'accept') || ''
+
+  if (accept.includes('application/x-ndjson')) {
+    const lifetime = new AbortController()
+    const abort = () => lifetime.abort()
+    event.node.res.once('close', abort)
+    setHeader(event, 'Content-Type', 'application/x-ndjson; charset=utf-8')
+    setHeader(event, 'Cache-Control', 'no-store')
+    const stream = new PassThrough()
+    const emit = (message: object) =>
+      !lifetime.signal.aborted && stream.write(JSON.stringify(message) + '\n')
+
+    async function convertAndSend() {
+      let workDir
+      try {
+        emit({ type: 'status', message: '正在準備轉檔…' })
+        const result = await convertMediaUrls({
+          urls, format, mp4Quality, signal: lifetime.signal,
+          onLog(line: string, item: number, total: number) {
+            emit({ type: 'log', line })
+            const match = /^\[download\]\s+([\d.]+)%/.exec(line)
+            if (match) {
+              emit({ type: 'status', message: '正在下載來源 ' + item + ' / ' + total, percent: Math.min(100, Number(match[1])) })
+            } else if (/^\[(Merger|ExtractAudio|VideoRemuxer|Metadata|SubtitlesConvertor)\]/.test(line)) {
+              emit({ type: 'status', message: '正在處理影音 ' + item + ' / ' + total })
+            } else if (/^\[\d+\/\d+\]/.test(line) || line === '正在打包成品…') {
+              emit({ type: 'status', message: line })
+            }
+          }
+        })
+        workDir = result.workDir
+        emit({ type: 'file', filename: result.filename, mime: result.mime, size: result.size, success: result.successCount, total: result.total })
+        for await (const chunk of openFileStream(result.filePath)) {
+          lifetime.signal.throwIfAborted()
+          if (!emit({ type: 'chunk', data: chunk.toString('base64') })) {
+            await once(stream, 'drain', { signal: lifetime.signal })
+          }
+        }
+        emit({ type: 'done' })
+      } catch (err: any) {
+        emit({ type: 'error', message: err.message || '轉檔失敗' })
+      } finally {
+        event.node.res.off('close', abort)
+        stream.end()
+        if (workDir) await cleanupWorkDir(workDir)
+      }
+    }
+    void convertAndSend()
+    return sendStream(event, stream)
+  }
 
   try {
     const result = await convertMediaUrls({

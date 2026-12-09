@@ -76,7 +76,7 @@ defineEmits(['click'])
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: transparent;
+  background: var(--section-tint);
 }
 
 .header-content {

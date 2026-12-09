@@ -9,7 +9,7 @@
           </span>
         </button>
         <div class="brand-lockup">
-          <div class="brand-mark">FA</div>
+          <div class="brand-mark" aria-hidden="true">F<span>B</span></div>
           <div class="brand-copy">
             <div class="header-title-row">
               <h1>{{ title }}</h1>
@@ -226,7 +226,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
   background: color-mix(in oklab, var(--header-bg) 92%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -245,6 +245,9 @@ onUnmounted(() => {
   padding: var(--sp-3) var(--sp-4);
   min-height: var(--header-h-brand);
   border-bottom: 1px solid var(--border-subtle);
+  background: var(--masthead);
+  color: var(--masthead-ink);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 
 .header-left,
@@ -310,19 +313,26 @@ onUnmounted(() => {
 }
 
 .top-header h1 {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   line-height: 1.2;
   margin: 0;
-  color: var(--text-primary);
+  color: var(--masthead-ink);
 }
 
 .title-hint {
-  color: var(--text-muted);
+  color: var(--masthead-muted);
   font-size: var(--text-xs);
   font-weight: 400;
   line-height: 1.2;
   white-space: nowrap;
 }
+
+.header-top-row .brand-mark {
+  display: inline-flex; justify-content: center; align-items: center;
+  background: var(--primary-solid); color: var(--on-primary); font-weight: 700;
+  letter-spacing: -0.14em; padding-inline-end: 0.14em;
+}
+.brand-mark span { transform: translateY(0.14em); }
 
 /* ── 右側工具群 ── */
 .account-switcher {
@@ -514,22 +524,12 @@ onUnmounted(() => {
 }
 
 .nav-tab.active {
-  background: transparent;
+  background: var(--primary-light);
   color: var(--primary-text);
   font-weight: 600;
   box-shadow: none;
 }
 
-.nav-tab.active::after {
-  content: '';
-  position: absolute;
-  left: var(--sp-2);
-  right: var(--sp-2);
-  bottom: 2px;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--primary);
-}
 
 .nav-tab-name {
   display: block;
@@ -548,7 +548,8 @@ onUnmounted(() => {
   min-height: var(--header-h-subnav);
   padding: var(--sp-2) var(--sp-3);
   border-top: 1px solid var(--border-subtle);
-  background: var(--bg-muted);
+  background: var(--section-tint);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -656,6 +657,7 @@ onUnmounted(() => {
   }
 
   .header-top-row {
+    border-radius: 0;
     padding:
       calc(0.65rem + env(safe-area-inset-top, 0px))
       max(0.85rem, env(safe-area-inset-right, 0px))

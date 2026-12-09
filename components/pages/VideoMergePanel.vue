@@ -173,13 +173,24 @@
           <p class="vm-hint">音訊短於影片會循環；長於影片則裁到影片長度。勾選「不要聲音」時會忽略。</p>
 
           <div class="vm-asr-row">
-            <label class="vm-check" title="依 MP3 語音自動產生字幕（需下載模型，較慢）">
+            <label class="tool-field">
+              <span>字幕辨識引擎</span>
+              <select v-model="provider" class="tool-input" :disabled="merging || asrRunning" @change="useAutoSubs = false">
+                <option value="whisper">Whisper（本機）</option>
+                <option value="assemblyai">AssemblyAI（雲端）</option>
+              </select>
+            </label>
+            <label v-if="cloudAsr" class="tool-field">
+              <span>AssemblyAI API 金鑰</span>
+              <input v-model.trim="assemblyKey" type="password" class="tool-input" autocomplete="off" :disabled="merging || asrRunning" />
+            </label>
+            <label class="vm-check">
               <input
                 v-model="useAutoSubs"
                 type="checkbox"
-                :disabled="merging || asrRunning || noAudio || !audioFile"
+                :disabled="merging || asrRunning || noAudio || (!cloudAsr && !audioFile)"
               />
-              <span>依音軌自動辨識字幕（Whisper）</span>
+              <span>依音軌自動辨識字幕</span>
             </label>
             <label class="tool-field tool-field--inline">
               <span>辨識語言</span>
@@ -199,7 +210,8 @@
             </button>
           </div>
           <p class="vm-hint">
-            勾選後合併時會用 Whisper 辨識自訂音軌並上字幕（較慢；模型首次下載後會快取）。
+            <template v-if="cloudAsr">單獨辨識會將自訂音軌傳給 AssemblyAI；合併時則傳送最終音軌。金鑰僅保留在此頁。</template>
+            <template v-else>Whisper 在本機辨識自訂音軌，首次使用會下載模型。</template>
             若已勾「語音稿上字幕」且講稿有內容，會優先用講稿。建議先選較短 MP3 試跑。
           </p>
           <p v-if="asrHint" class="vm-hint vm-hint--status">{{ asrHint }}</p>
@@ -370,7 +382,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { extractFrames, formatBytes, formatDuration } from '../../utils/videoMerge/frames'
 import {
   clearClips,
@@ -413,6 +425,10 @@ const loopMins = ref(1)
 const loopSecs = ref(0)
 const useScriptSubs = ref(false)
 const useAutoSubs = ref(false)
+const provider = ref('whisper')
+const cloudAsr = computed(() => provider.value === 'assemblyai')
+const assemblyKey = ref('')
+const cloudLifetime = new AbortController()
 const asrLanguage = ref('chinese')
 const asrRunning = ref(false)
 const asrHint = ref('')
@@ -480,7 +496,7 @@ const extendEstimate = computed(() => {
 
 const canRunAsr = computed(
   () =>
-    Boolean(audioFile.value) &&
+    Boolean(audioFile.value) && (!cloudAsr.value || Boolean(assemblyKey.value)) &&
     !noAudio.value &&
     !merging.value &&
     !asrRunning.value
@@ -493,11 +509,11 @@ const mergeHint = computed(() => {
   if (useScriptSubs.value && !scriptText.value.trim() && !useAutoSubs.value) {
     return '已勾選語音稿字幕但尚未輸入講稿'
   }
-  if (useAutoSubs.value && (!audioFile.value || noAudio.value)) {
+  if (useAutoSubs.value && (noAudio.value || (!cloudAsr.value && !audioFile.value))) {
     return '自動辨識字幕需要自訂音軌（且勿勾「不要聲音」）'
   }
   if (useAutoSubs.value && !(useScriptSubs.value && scriptText.value.trim())) {
-    return '合併時會先 Whisper 辨識音軌再上字幕（較慢）'
+    return cloudAsr.value ? '合併後會將最終音軌送到 AssemblyAI 辨識字幕' : '合併時會在本機辨識自訂音軌'
   }
   return '標準化為 1280×720 · 30fps · H.264 + AAC'
 })
@@ -532,7 +548,7 @@ const addFiles = async (files) => {
   }
 
   for (const file of videoFiles) {
-    const clip = {
+    const clip = reactive({
       id: uid(),
       file,
       name: file.name || `video-${idSeq}`,
@@ -544,7 +560,7 @@ const addFiles = async (files) => {
       height: null,
       status: 'loading',
       error: null
-    }
+    })
     clips.value.push(clip)
     try {
       const meta = await extractFrames(file)
@@ -651,14 +667,20 @@ const appendLog = (msg) => {
   if (logLines.value.length > 80) logLines.value.shift()
 }
 
-const runWhisperOnAudio = async ({
+async function recognizeCloudAudio(audio, onStatus) {
+  const { assemblyAiSubtitles } = await import('../../utils/videoMerge/assemblyai')
+  return assemblyAiSubtitles(audio, assemblyKey.value, asrLanguage.value, cloudLifetime.signal, onStatus)
+}
+
+const recognizeCustomAudio = async ({
   onStatus,
   onProgress,
   onLog
 } = {}) => {
-  if (!audioFile.value || noAudio.value) {
+  if (noAudio.value || (!cloudAsr.value && !audioFile.value)) {
     throw new Error('語音辨識需要自訂音軌（且勿勾「不要聲音」）')
   }
+  if (cloudAsr.value) return recognizeCloudAudio(audioFile.value, onStatus)
   const { transcribeAudioToSubtitles } = await import('../../utils/videoMerge/whisper.js')
   return await transcribeAudioToSubtitles(audioFile.value, {
     language: asrLanguage.value,
@@ -675,7 +697,7 @@ const runWhisperOnAudio = async ({
  */
 const buildSubtitleSrt = async () => {
   const wantScript = useScriptSubs.value && Boolean(scriptText.value.trim())
-  const wantAsr = useAutoSubs.value && Boolean(audioFile.value) && !noAudio.value
+  const wantAsr = !cloudAsr.value && useAutoSubs.value && Boolean(audioFile.value) && !noAudio.value
 
   if (!wantScript && !wantAsr) {
     return { srt: null, notice: '' }
@@ -707,7 +729,7 @@ const buildSubtitleSrt = async () => {
   } else {
     progressStatus.value = '語音辨識中…'
     progressRatio.value = 0.02
-    const asr = await runWhisperOnAudio({
+    const asr = await recognizeCustomAudio({
       onStatus: (s) => {
         progressStatus.value = s
         asrHint.value = s
@@ -759,7 +781,7 @@ const runAsrOnly = async () => {
   progressRatio.value = 0
   progressStatus.value = '語音辨識中…'
   try {
-    const asr = await runWhisperOnAudio({
+    const asr = await recognizeCustomAudio({
       onStatus: (s) => {
         progressStatus.value = s
         asrHint.value = s
@@ -797,7 +819,7 @@ const runMerge = async () => {
   clearResult(false)
 
   try {
-    if (useAutoSubs.value && (!audioFile.value || noAudio.value)) {
+    if (useAutoSubs.value && (noAudio.value || (!cloudAsr.value && !audioFile.value))) {
       throw new Error('自動辨識字幕需要自訂音軌（且勿勾「不要聲音」）')
     }
     if (useScriptSubs.value && !scriptText.value.trim() && !useAutoSubs.value) {
@@ -808,7 +830,9 @@ const runMerge = async () => {
     const clipDurations = readyClips.value.map((c) => c.duration || 10)
     const loop = getLoopOptions()
 
-    const { srt, notice: subNotice } = await buildSubtitleSrt()
+    const transcribeFinal = cloudAsr.value && useAutoSubs.value && !noAudio.value && !(useScriptSubs.value && scriptText.value.trim())
+    if (transcribeFinal && !assemblyKey.value) throw new Error('請輸入 AssemblyAI API 金鑰。')
+    let { srt, notice: subNotice } = await buildSubtitleSrt()
 
     // Dynamic import keeps @ffmpeg/ffmpeg out of SSR bundle
     const { mergeVideos } = await import('../../utils/videoMerge/merge.js')
@@ -816,7 +840,17 @@ const runMerge = async () => {
     const result = await mergeVideos(files, {
       noAudio: noAudio.value,
       audioFile: noAudio.value ? null : audioFile.value,
+      signal: cloudLifetime.signal,
       subtitleSrt: srt,
+      transcribeMergedAudio: transcribeFinal ? async (audio) => {
+        const asr = await recognizeCloudAudio(audio, status => { progressStatus.value = status })
+        const offset = Number(subOffset.value) || 0
+        srt = offset ? chunksToSrt(shiftChunks(asr.chunks, offset, estimateOutputDuration())) : asr.srt
+        lastSrtText.value = srt
+        lastSrtFilename.value = 'subtitles.srt'
+        subNotice = 'AssemblyAI 字幕 ' + asr.chunks.length + ' 句'
+        return srt
+      } : undefined,
       clipDurations,
       loop,
       onLog: (msg) => {
@@ -984,6 +1018,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  cloudLifetime.abort()
   if (persistTimer) clearTimeout(persistTimer)
   if (resultUrl.value) URL.revokeObjectURL(resultUrl.value)
 })

@@ -8,6 +8,19 @@
 import { computed } from 'vue'
 const props = defineProps({ name: { type: String, default: 'grid' } })
 const icons = {
+  search: ['M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5'],
+  database: ['M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0M3 6v12a9 3 0 0 0 18 0V6M3 12a9 3 0 0 0 18 0'],
+  bell: ['M4 17h16l-2-4V9a6 6 0 0 0-12 0v4ZM10 20q2 2 4 0M12 2v1'],
+  subscription: ['M3 5h18v14H3ZM3 10h18M7 15h3'],
+  food: ['M12 8C1 1 1 19 8 21l4-1 4 1C23 19 23 1 12 8ZM12 8q-1-5-4-5M13 5q1-4 5-3-1 4-5 3Z'],
+  'trial-purchase': ['M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 8v1m0 3v1m0 3v1'],
+  shopping: ['M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0'],
+  common: ['M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 6 0 0 1 16 0Z'],
+  reinstall: ['M3 4h18v13H3ZM12 17v3M7 20h10'],
+  gallery: ['M3 3h18v18H3ZM3 17l6-6 5 5 3-3 4 4M17 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
+  video: ['M3 6h12v12H3ZM15 10l6-4v12l-6-4'],
+  music: ['M9 18V6l12-3v12M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+
   'chevron-right': ['m9 5 7 7-7 7'],
   moon: ['M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z'],
   sun: ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8', 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'],

@@ -9,7 +9,7 @@
           </span>
         </button>
         <div class="brand-lockup">
-          <div class="brand-mark" aria-hidden="true">F<span>B</span></div>
+          <img class="brand-mark" src="/fengbro-home-person.webp" alt="" width="38" height="38" />
           <div class="brand-copy">
             <div class="header-title-row">
               <h1>{{ title }}</h1>
@@ -20,9 +20,9 @@
       </div>
 
       <div class="header-right">
-        <button type="button" class="module-search-btn" aria-haspopup="dialog" aria-controls="module-navigation"
+        <button type="button" class="module-search-btn" aria-label="搜尋模組" title="搜尋模組" aria-haspopup="dialog" aria-controls="module-navigation"
           aria-keyshortcuts="Control+k Meta+k" :aria-expanded="sidebarOpen" @click="$emit('toggleSidebar')">
-          搜尋模組 <kbd>{{ shortcutLabel }}</kbd>
+          <NavIcon name="search" /><span>搜尋模組</span> <kbd>{{ shortcutLabel }}</kbd>
         </button>
         <div class="account-switcher" ref="switcherRef" @keydown.esc.stop="closeDropdown" @focusout="onFocusOut">
           <button
@@ -35,9 +35,9 @@
             :title="displayName"
             type="button"
           >
-            <span class="account-chip">資料來源</span>
+            <NavIcon name="database" class="source-icon" />
             <span class="account-name">{{ displayName }}</span>
-            <span class="dropdown-arrow">{{ showDropdown ? '▲' : '▼' }}</span>
+            <NavIcon name="chevron-right" class="dropdown-arrow" />
           </button>
 
           <div v-show="showDropdown" class="account-dropdown" id="account-options">
@@ -266,7 +266,8 @@ onUnmounted(() => {
 .module-search-btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
   min-height: var(--control-h);
   padding-inline: var(--sp-3);
   border: 1px solid var(--border-subtle);
@@ -275,6 +276,12 @@ onUnmounted(() => {
   color: var(--text-primary);
   cursor: pointer;
 }
+.module-search-btn kbd {
+  background: var(--section-tint);
+  padding: 0 var(--sp-1);
+  border-radius: var(--radius-xs);
+  margin-inline-start: var(--sp-4);
+}
 .module-search-btn:hover { background: var(--bg-muted); }
 .module-search-btn kbd { color: var(--text-secondary); font-family: var(--font-mono); }
 @media (max-width: 768px) { .module-search-btn { display: none; } }
@@ -282,27 +289,17 @@ onUnmounted(() => {
   display: none;
 }
 
-/* 品牌磚：實心黏土色，全站唯一一塊飽和色，當作視覺錨點 */
 .brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
-  background: var(--primary-solid);
-  border: 1px solid transparent;
-  color: var(--on-primary);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1rem;
-  letter-spacing: 0;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  object-position: center 30%;
   flex-shrink: 0;
+  border: 2px solid var(--masthead-muted);
 }
 
 .brand-copy {
   min-width: 0;
 }
-
 
 .header-title-row {
   display: flex;
@@ -326,13 +323,6 @@ onUnmounted(() => {
   line-height: 1.2;
   white-space: nowrap;
 }
-
-.header-top-row .brand-mark {
-  display: inline-flex; justify-content: center; align-items: center;
-  background: var(--primary-solid); color: var(--on-primary); font-weight: 700;
-  letter-spacing: -0.14em; padding-inline-end: 0.14em;
-}
-.brand-mark span { transform: translateY(0.14em); }
 
 /* ── 右側工具群 ── */
 .account-switcher {
@@ -380,19 +370,9 @@ onUnmounted(() => {
   letter-spacing: 0;
 }
 
-.account-chip,
-.dropdown-arrow {
-  font-family: var(--font-body);
-  font-size: var(--text-2xs);
-  letter-spacing: 0;
-}
-
-.account-chip {
-  padding: 0 var(--sp-2);
-  border-radius: var(--radius-full);
-  background: var(--primary-light);
-  color: var(--primary-text);
-}
+.source-icon { color: var(--primary-text); }
+.account-btn .dropdown-arrow { width: 1rem; transform: rotate(90deg); }
+.account-btn[aria-expanded="true"] .dropdown-arrow { transform: rotate(-90deg); }
 
 .account-name {
   max-width: 160px;
@@ -405,7 +385,6 @@ onUnmounted(() => {
 
 .dropdown-arrow {
   color: var(--text-muted);
-  font-size: 0.6rem;
 }
 
 .account-dropdown {
@@ -471,7 +450,6 @@ onUnmounted(() => {
   margin: 0.4rem 0;
 }
 
-
 /* ── 導航列 ── */
 .top-nav {
   display: flex;
@@ -479,7 +457,7 @@ onUnmounted(() => {
 }
 
 .nav-scroll {
-  /* Desktop: max 10 items per row; extra items wrap to the next row */
+
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--sp-1) var(--sp-2);
@@ -529,7 +507,6 @@ onUnmounted(() => {
   font-weight: 600;
   box-shadow: none;
 }
-
 
 .nav-tab-name {
   display: block;
@@ -606,24 +583,6 @@ onUnmounted(() => {
 }
 
 /* ── 響應式 ── */
-/* Desktop only: fewer columns when width is tight, still max 10 */
-@media (max-width: 1280px) and (min-width: 769px) {
-  .nav-scroll {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 960px) and (min-width: 769px) {
-  .nav-scroll {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .nav-tab {
-    font-size: 0.8rem;
-    padding: 0.4rem 0.3rem;
-  }
-}
-
 @media (max-width: 1120px) {
   .header-top-row {
     padding: 0.85rem 1.1rem;
@@ -635,9 +594,13 @@ onUnmounted(() => {
 
 /* 平板：導覽交給常駐側邊欄，頂部列只留品牌與帳號工具 */
 @media (min-width: 769px) and (max-width: 1024px) {
-  .top-nav {
-    display: none !important;
+  .top-nav, .module-search-btn :is(span, kbd), .dark-mode-label, .title-hint {
+    display: none;
   }
+  .header-left, .brand-lockup { min-width: 0; }
+  .top-header h1 { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .account-name { max-width: 7rem; }
+  .header-right button:not(.account-item) { min-height: 44px; min-width: 44px; }
 }
 
 @media (max-width: 768px) {
@@ -683,20 +646,9 @@ onUnmounted(() => {
     min-width: 0;
   }
 
-  .brand-mark {
-    width: 38px;
-    height: 38px;
-    font-size: 1rem;
-    border-radius: var(--radius-sm);
-    background: var(--primary-solid);
-    border-color: transparent;
-    color: var(--on-primary);
-  }
-
   .brand-copy {
     min-width: 0;
   }
-
 
   .top-header h1 {
     font-size: 1.05rem;
@@ -715,10 +667,6 @@ onUnmounted(() => {
     min-height: 44px;
     padding: 0.45rem 0.7rem;
     gap: 0.4rem;
-  }
-
-  .account-chip {
-    padding: 0.22rem 0.4rem;
   }
 
   .account-name {
@@ -752,7 +700,6 @@ onUnmounted(() => {
     place-items: center;
     border-radius: var(--control-radius);
   }
-
 
   .dark-mode-label {
     display: none;
@@ -824,7 +771,6 @@ onUnmounted(() => {
     display: none;
   }
 
-
   .brand-mark {
     width: 36px;
     height: 36px;
@@ -835,11 +781,11 @@ onUnmounted(() => {
     max-width: min(52vw, 10.5rem);
   }
 
-  .account-btn {
-    padding: 0.4rem 0.55rem;
-  }
+  .account-btn { width: 44px; justify-content: center; padding: 0; }
 }
-
+@media (max-width: 355px) {
+  .brand-mark { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu-btn,
   .account-btn,

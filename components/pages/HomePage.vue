@@ -1,38 +1,44 @@
 <template>
   <div class="home-page">
     <div class="home-identity">
-      <img src="/fengbro-home-person.webp" alt="鋒兄" width="48" height="64" />
-      <div><h2>鋒兄手帳</h2><time v-if="workDate" :datetime="workDate">{{ workDateLabel }}</time></div>
+      <HomeLandscape class="home-landscape" />
+      <div class="home-copy">
+        <h2>{{ greeting }}，鋒兄</h2>
+        <time v-if="workDate" :datetime="workDate"><NavIcon name="daily" />{{ workDateLabel }}</time>
+        <button class="overview" type="button" @click="emit('navigate', 'dashboard')">
+          查看儀表板 <NavIcon name="chevron-right" />
+        </button>
+      </div>
     </div>
 
     <div class="home-workspace">
       <section class="expiry-panel" aria-labelledby="expiry-heading">
-        <div class="section-head">
-          <h2 id="expiry-heading">到期提醒</h2>
-          <button type="button" class="text-action" @click="emit('navigate', 'dashboard')">查看總覽</button>
-        </div>
+        <h2 id="expiry-heading"><NavIcon name="bell" />到期提醒</h2>
         <div v-for="row in priorities" :key="row.page" class="expiry-row">
-          <div>
+          <span class="symbol" :class="row.page"><NavIcon :name="row.page" /></span>
+          <div class="expiry-copy">
             <h3>{{ row.title }} <small>{{ row.period }}</small></h3>
             <p v-if="row.page === 'food' && expiredSummary" class="expired-summary">{{ expiredSummary }}</p>
-            <p aria-live="polite" :class="{ 'needs-attention': row.hasItems }">{{ row.summary }}</p>
+            <p v-if="row.summary" aria-live="polite" :class="{ 'needs-attention': row.hasItems }">{{ row.summary }}</p>
           </div>
           <button v-if="row.retry" type="button" class="row-action" :aria-label="`重新讀取${row.title}`" @click="row.retry({ force: true })">重試</button>
           <button v-else type="button" class="row-action" @click="emit('navigate', row.page)">
-            管理{{ row.title }}
+            管理{{ row.title }}<NavIcon name="chevron-right" />
           </button>
         </div>
-        <button
-          v-if="subscriptionReadState === 'unconfigured' || foodReadState === 'unconfigured'"
-          type="button" class="text-action source-link" @click="emit('navigate', 'settings')"
-        >設定資料來源</button>
+        <div v-if="missingSources.length" class="source-link">
+          <NavIcon name="database" />
+          <span>{{ missingSources.join('、') }}尚未連接資料來源</span>
+          <button type="button" @click="emit('navigate', 'settings')">前往設定</button>
+        </div>
       </section>
 
       <nav class="shortcut-panel" aria-labelledby="shortcut-heading">
-        <h2 id="shortcut-heading">常用入口</h2>
+        <h2 id="shortcut-heading"><NavIcon name="grid" />常用入口</h2>
         <div class="shortcuts">
           <button v-for="item in shortcuts" :key="item.page" type="button" @click="emit('navigate', item.page)">
-            {{ item.label }}<NavIcon name="chevron-right" aria-hidden="true" />
+            <span class="symbol" :class="item.page"><NavIcon :name="item.page === 'note' ? 'content' : item.page" /></span>
+            {{ item.label }}
           </button>
         </div>
       </nav>
@@ -45,7 +51,7 @@
       role="alert"
       aria-live="polite"
     >
-      <strong>{{ sleepWarning.title }}</strong>
+      <NavIcon name="moon" /><strong>{{ sleepWarning.title }}</strong>
       <span>{{ sleepWarning.message }}</span>
     </section>
 
@@ -100,6 +106,7 @@ import {
   FENG_TUBE_CHANNELS_STORAGE_KEY
 } from '../../utils/fengTubeChannels'
 
+import HomeLandscape from '../ui/HomeLandscape.vue'
 import NavIcon from '../ui/NavIcon.vue'
 import { useDashboard } from '../../composables/useDashboard'
 import { todayKey } from '../../utils/notificationHelpers'
@@ -132,17 +139,21 @@ function priorityRow(page, title, period, items, state, reload) {
     if (state === 'cached') summary += '（快取，更新中）'
     if (state === 'offline') summary += '（上次資料，更新失敗）'
   } else if (state === 'unconfigured') {
-    summary = '尚未連接資料來源'
+    summary = ''
   } else {
     summary = state === 'error' ? '讀取失敗' : '讀取中…'
   }
-  return { page, title, period, summary, retry: ['offline', 'error'].includes(state) ? reload : null, hasItems: readable && items.length > 0 }
+  return { page, title, period, state, summary, retry: ['offline', 'error'].includes(state) ? reload : null, hasItems: readable && items.length > 0 }
 }
 
 const priorities = computed(() => [
   priorityRow('subscription', '訂閱', '3 天內', subscriptionAlerts.value.critical, subscriptionReadState.value, loadSubscriptions),
   priorityRow('food', '食品', '7 天內', foodAlerts.value.critical, foodReadState.value, loadFoods),
 ])
+
+const missingSources = computed(() => priorities.value
+  .filter(row => row.state === 'unconfigured')
+  .map(row => row.title))
 
 const expiredSummary = computed(() => {
   const items = foodAlerts.value.expired
@@ -168,6 +179,12 @@ const linesOfCodeLabel = computed(() => {
 })
 
 const currentHour = ref(null)
+const greeting = computed(() => {
+  const hour = currentHour.value
+  if (hour === null) return '你好'
+  if (hour < 5 || hour >= 18) return '晚上好'
+  return hour < 12 ? '早安' : '午安'
+})
 const tubeAlertVideos = ref([])
 const tubeAlertDismissed = ref(false)
 const tubeStaleChannels = ref([])
@@ -192,16 +209,16 @@ const sleepWarning = computed(() => {
   if (currentHour.value >= 0 && currentHour.value <= 2) {
     return {
       level: 'yellow',
-      title: '黃色警告',
-      message: '請入睡'
+      title: '睡眠提醒',
+      message: '夜深了，記得早點休息。'
     }
   }
 
   if (currentHour.value >= 3 && currentHour.value <= 6) {
     return {
       level: 'red',
-      title: '紅色警告',
-      message: '請入睡'
+      title: '睡眠提醒',
+      message: '已經是凌晨了，請先休息。'
     }
   }
 
@@ -329,87 +346,115 @@ onUnmounted(() => {
   width: 100%;
   margin-inline: auto;
   display: grid;
-  gap: var(--sp-4);
+  gap: var(--sp-5);
+  grid-template-columns: minmax(0, 1fr);
 }
-
 .home-identity {
-  display: flex; align-items: center; gap: var(--sp-4);
-  padding: var(--sp-6); background: var(--section-tint); border: var(--hairline);
-  border-inline-start: var(--sp-1) solid var(--primary-strong); border-radius: var(--card-radius);
+  --sky: color-mix(in srgb, var(--primary-solid) 15%, var(--bg-surface));
+  position: relative;
+  overflow: hidden;
+  padding: var(--sp-8) clamp(1.25rem, 4vi, 4rem);
+  background: var(--sky);
+  border-radius: var(--radius-xl);
 }
-.home-identity img { object-fit: cover; border-radius: var(--radius-sm); }
-.home-page .home-identity h2 { margin-bottom: var(--sp-1); font-size: var(--display-lg); line-height: 1.25; }
-.home-identity time { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.home-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: var(--sp-4);
-  align-items: start;
+.home-landscape {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(78%, 49rem);
+  height: 100%;
+  mask-image: linear-gradient(to right, transparent, currentColor 36%);
 }
-.expiry-panel, .shortcut-panel {
-  min-width: 0; padding: var(--sp-5); border: var(--hairline);
-  background: var(--bg-surface); border-radius: var(--card-radius);
-}
-.expiry-panel { padding-inline-end: var(--sp-5); }
-.shortcut-panel { border-inline-start: var(--hairline); padding-inline-start: var(--sp-5); }
-.section-head, .expiry-row {
+.home-copy { position: relative; }
+.home-page .home-copy h2 { font-size: clamp(1.75rem, 3vi, 2.5rem); line-height: 1.3; }
+.home-copy time, .home-page button, .home-page h2, .source-link, .expiry-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
+}
+.home-copy time { margin-block: var(--sp-2) var(--sp-5); color: var(--text-secondary); }
+.home-page button {
+  min-height: var(--control-h-lg);
+  border: 0;
+  background: transparent;
+  color: var(--primary-text);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  justify-content: center;
+}
+.home-page button:hover { background: var(--surface-hover); }
+.home-page button:active { background: var(--surface-active); }
+.home-page .overview {
+  padding-inline: var(--sp-5) var(--sp-3);
+  background: var(--primary-text);
+  color: var(--bg-surface);
+}
+.home-page .overview:hover { background: var(--success-solid); color: var(--on-solid); }
+.home-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+.expiry-panel, .shortcut-panel {
+  padding: var(--sp-6);
+  border: var(--hairline);
+  background: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
 }
 .home-page h2 { font-size: var(--text-xl); }
-.home-page h3 { font-size: var(--text-md); }
-.expiry-row {
-  padding-block: var(--sp-3);
-  border-top: var(--hairline);
-}
-.expiry-row:last-child { padding-bottom: 0; }
-.expiry-row small, .expiry-row p, .home-footer {
+.home-workspace h2 svg { color: var(--primary-text); width: 1.4rem; height: 1.4rem; }
+.home-page h3 { font-size: var(--text-lg); }
+.expiry-row { flex: 1; gap: var(--sp-4); padding-block: var(--sp-4); }
+.expiry-row + .expiry-row { border-top: var(--hairline); }
+.expiry-copy, .source-link span { flex: 1; min-width: 0; }
+.expiry-row small, .expiry-row p, .home-footer, .source-link {
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 .expiry-row small { margin-inline-start: var(--sp-1); font-weight: 400; }
 .expiry-row p { margin-top: var(--sp-1); overflow-wrap: anywhere; }
 .expiry-row .needs-attention { color: var(--warning-text); }
-.home-page button {
-  min-height: var(--control-h-lg);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-.row-action, .shortcuts button, .hero-btn {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
+.home-page .row-action { font-size: var(--text-sm); gap: var(--sp-1); padding-inline: var(--sp-2); }
+.row-action svg { width: 1rem; }
+.source-link {
+  background: var(--section-tint);
   border-radius: var(--radius-md);
-  color: var(--text-primary);
-  padding: var(--sp-1) var(--sp-3);
+  padding-inline: var(--sp-3);
 }
-.row-action { flex-shrink: 0; font-size: var(--text-sm); }
-.home-page button:hover { background: var(--bg-muted); }
-.text-action {
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--primary-text);
-  padding-inline: var(--sp-2);
-}
-.section-head { margin-bottom: var(--sp-2); }
-.source-link { text-decoration: underline; text-underline-offset: 0.2em; }
+.source-link button { text-decoration: underline; text-underline-offset: 0.2em; }
 .shortcuts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--sp-2);
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-4);
+  flex: 1;
 }
 .shortcuts button {
-  border: var(--hairline); background: var(--section-tint); color: var(--primary-text);
-  display: flex; align-items: center; justify-content: space-between; text-align: start;
-  padding-inline: var(--sp-3); gap: var(--sp-2);
+  flex-direction: column;
+  color: var(--text-primary);
+  padding: var(--sp-2) 0;
+  font-size: var(--text-sm);
 }
-.shortcuts button svg { color: var(--text-secondary); width: 1rem; }
+.symbol {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-xl);
+  background: var(--primary-light);
+  color: var(--primary-text);
+}
+.symbol svg { width: 1.5rem; height: 1.5rem; }
+.subscription, .common, .gallery { background: var(--info-light); color: var(--info-text); }
+.trial-purchase, .note { background: var(--warning-light); color: var(--warning-text); }
+.video, .music { background: var(--danger-light); color: var(--danger-text); }
+.hero-btn { padding-inline: var(--sp-3); }
+.home-page .hero-btn-secondary { background: var(--bg-surface); }
 .expiry-row .expired-summary { color: var(--danger-text); font-weight: 600; }
-.home-page button:active { background: var(--bg-inset); }
+
 .sleep-warning, .tube-home-alert {
   display: flex;
   flex-wrap: wrap;
@@ -427,17 +472,34 @@ onUnmounted(() => {
 .tube-home-alert__copy strong { display: block; font-size: var(--text-lg); }
 .tube-home-alert__label { font-size: var(--text-sm); }
 .tube-home-alert__actions, .home-footer { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.hero-btn-primary { background: var(--primary-solid); color: var(--on-primary); border-color: transparent; }
+.home-page .hero-btn-primary { background: var(--primary-solid); color: var(--on-primary); border-color: transparent; }
 .home-page .hero-btn-primary:hover { background: var(--primary-solid-hover); }
 .home-footer { border-top: var(--hairline); padding-block: var(--sp-3); gap: var(--sp-2) var(--sp-5); }
 .home-footer strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 
+.home-footer span:first-child { margin-inline-end: auto; }
 @media (max-width: 1024px) {
   .home-workspace { grid-template-columns: minmax(0, 1fr); }
   .expiry-panel, .shortcut-panel { padding: var(--sp-4); }
-
 }
-@media (max-width: 480px) {
-  .home-identity img { width: 36px; height: 48px; }
+@media (min-width: 769px) and (max-width: 1024px) {
+  .home-landscape { width: 100%; height: 86%; top: auto; mask-image: linear-gradient(to right, transparent 36%, currentColor 70%); }
+}
+@media (max-width: 680px) {
+  .home-workspace, .home-page { gap: var(--sp-3); }
+  .home-identity { padding: var(--sp-5) var(--sp-4); }
+  .home-landscape { width: 100%; height: min(78%, 31vi); top: auto; mask-image: linear-gradient(to right, transparent 49%, currentColor 78%); }
+  .home-copy time { font-size: var(--text-sm); }
+  .expiry-row { gap: var(--sp-2); }
+  .home-page .row-action { padding-inline: 0; }
+  .symbol { width: 2.5rem; height: 2.5rem; border-radius: var(--radius-lg); }
+  .shortcuts { gap: var(--sp-1); }
+  .shortcuts button { font-size: var(--text-xs); }
+  .home-footer span:first-child { width: 100%; }
+}
+@media (max-width: 370px) {
+  .expiry-row .symbol, .source-link svg { display: none; }
+  .shortcuts { row-gap: var(--sp-3); }
+  .shortcuts button { font-size: var(--text-2xs); }
 }
 </style>

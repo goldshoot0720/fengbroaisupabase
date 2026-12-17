@@ -10,11 +10,10 @@ namespace SupabaseReader;
 [Register("FengbroReaderDelegate")]
 public sealed class ReaderDelegate : UIApplicationDelegate
 {
-    public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
-    {
-        Console.WriteLine("Reader started");
-        return true;
-    }
+    public override UISceneConfiguration GetConfiguration(UIApplication application,
+        UISceneSession connectingSceneSession, UISceneConnectionOptions options)
+        => new UISceneConfiguration("Reader", connectingSceneSession.Role)
+            { DelegateType = typeof(ReaderScene) };
 }
 
 [Register("FengbroSceneDelegate")]
@@ -121,5 +120,8 @@ public sealed class SiteController : UIViewController
 
 public static class Program
 {
-    public static void Main(string[] args) => UIApplication.Main(args, null, typeof(ReaderDelegate));
+    public static void Main(string[] args)
+    {
+        UIApplication.Main(args, null, typeof(ReaderDelegate));
+    }
 }

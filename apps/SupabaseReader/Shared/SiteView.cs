@@ -8,7 +8,7 @@ namespace SupabaseReader;
 
 public sealed class SiteView : UserControl
 {
-    public static readonly Uri Start = new("https://fengbroaisupabase.netlify.app/?page=music");
+    public static readonly Uri Start = new("https://fengbroaisupabase.netlify.app/?page=home");
     public Action RefreshSite { get; set; } = () => { };
     public Action GoBack { get; set; } = () => { };
     private readonly TextBlock message = new() { Text = "載入中…", VerticalAlignment = VerticalAlignment.Center,

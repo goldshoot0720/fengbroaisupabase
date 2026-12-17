@@ -1,6 +1,8 @@
 using SupabaseReader;
 using System.Net;
 
+if (SiteView.Start.AbsoluteUri != "https://fengbroaisupabase.netlify.app/?page=home")
+    throw new Exception("App must start on the homepage");
 const string host = "https://example.supabase.co";
 foreach (var (url, key) in new[] { (host, "sb_secret_test"), ("https://example.supabase.co.invalid", "sb_publishable_test"),
     (host, "a.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.c"), ("http://example.supabase.co", "sb_publishable_test") })

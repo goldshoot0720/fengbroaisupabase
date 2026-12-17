@@ -1,6 +1,6 @@
 # 鋒兄 Supabase
 
-預設在 App 內開啟 [鋒兄音樂](https://fengbroaisupabase.netlify.app/?page=music)，使用網站完整介面及其操作權限，包含寫入操作。網頁模式需要網路，儲存空間與外部瀏覽器分開。App 圖示取自 public/pwa-512x512.png。
+預設在 App 內開啟 [鋒兄首頁](https://fengbroaisupabase.netlify.app/?page=home)，使用網站完整介面及其操作權限，包含寫入操作。網頁模式需要網路，儲存空間與外部瀏覽器分開。App 圖示取自 public/pwa-512x512.png。
 
 ## 唯讀模式
 

@@ -37,7 +37,8 @@ jobs:
       - name: Package self-contained Mac application
         if: matrix.platform == 'macos'
         run: |
-          dotnet run --project Tests
+          dotnet restore Tests || dotnet restore Tests
+          dotnet run --project Tests --no-restore
           sh Desktop/package-macos.sh
           ditto -c -k --keepParent "Desktop/bin/鋒兄 Supabase.app" FengbroReader.macos-arm64.zip
       - name: Install mobile workload
@@ -54,7 +55,7 @@ jobs:
         if: matrix.platform == 'ios'
         run: |
           sudo xcode-select -s /Applications/Xcode_26.3.app
-          dotnet build iOS -c Release -r iossimulator-arm64 -p:UseInterpreter=true -p:TrimMode=copy
+          dotnet build iOS -c Release -r iossimulator-arm64 -p:UseInterpreter=true -p:TrimMode=partial -p:Registrar=static
           ditto -c -k --keepParent iOS/bin/Release/net10.0-ios/iossimulator-arm64/FengbroReader.app FengbroReader.ios-simulator-arm64.zip
       - uses: actions/upload-artifact@v6
         with:
@@ -71,7 +72,7 @@ jobs:
           sleep 60
           xcrun simctl io "$device" screenshot preview.png
           cat /tmp/reader.out /tmp/reader.err || true
-          xcrun simctl spawn "$device" log show --last 2m --predicate 'process == "FengbroReader"' | tail -35
+          xcrun simctl spawn "$device" log show --last 2m --predicate 'process == "FengbroReader"' | grep -Ei 'scene|reader|webkit' | head -120 || true
           if ! pgrep -x FengbroReader; then
             find ~/Library/Logs/DiagnosticReports -name 'FengbroReader*.ips' -exec head -c 8000 {} \;
             xcrun simctl spawn "$device" log show --last 1m --predicate 'process == "FengbroReader"' | tail -60
@@ -152,5 +153,5 @@ jobs:
           sha256sum FengbroReader.* > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
             --title "鋒兄 Supabase ${GITHUB_REF_NAME#reader-}" \
-            --notes "Avalonia 鋒兄 Supabase 網頁模式與唯讀資料瀏覽器。macOS 版供 Apple Silicon 使用，採本機簽章，未經 Apple 公證。Android APK 採測試簽章。iOS 版僅供 Apple Silicon 的 iPhone 模擬器使用。預設開啟鋒兄音樂，網頁模式沿用網站操作權限。唯讀模式使用專案 URL 與公開金鑰。詳見 apps/SupabaseReader/README.md。" \
+            --notes "Avalonia 鋒兄 Supabase 網頁模式與唯讀資料瀏覽器。macOS 版供 Apple Silicon 使用，採本機簽章，未經 Apple 公證。Android APK 採測試簽章。iOS 版僅供 Apple Silicon 的 iPhone 模擬器使用。預設開啟鋒兄首頁，網頁模式沿用網站操作權限。唯讀模式使用專案 URL 與公開金鑰。詳見 apps/SupabaseReader/README.md。" \
             FengbroReader.macos-arm64.zip FengbroReader.apk FengbroReader.ios-simulator-arm64.zip SHA256SUMS.txt

@@ -31,13 +31,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Start iPhone simulator
-        if: matrix.platform == 'ios'
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.3.app
-          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          echo "device=$device" >> "$GITHUB_ENV"
-          xcrun simctl boot "$device"
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ matrix.sdk }}
@@ -60,6 +53,7 @@ jobs:
       - name: Build iPhone simulator app
         if: matrix.platform == 'ios'
         run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app
           dotnet build iOS -c Release -r iossimulator-arm64 -p:UseInterpreter=true -p:TrimMode=copy
           ditto -c -k --keepParent iOS/bin/Release/net10.0-ios/iossimulator-arm64/FengbroReader.app FengbroReader.ios-simulator-arm64.zip
       - uses: actions/upload-artifact@v6
@@ -70,6 +64,7 @@ jobs:
       - name: Launch on iPhone simulator
         if: matrix.platform == 'ios'
         run: |
+          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" iOS/bin/Release/net10.0-ios/iossimulator-arm64/FengbroReader.app
           xcrun simctl launch --console-pty "$device" com.fengbro.supabasereader > /tmp/reader.log 2>&1 &
@@ -87,9 +82,18 @@ jobs:
         timeout-minutes: 8
         run: |
           sudo chown "$(id -un)" /dev/kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           sdkmanager "emulator" "system-images;android-31;default;x86_64"
           echo no | avdmanager create avd -n reader -k "system-images;android-31;default;x86_64" -d pixel_4
+          if [[ ! -f "$ANDROID_AVD_HOME/reader.ini" ]]; then
+            config=$(find "$HOME" -name reader.ini -print -quit)
+            test -n "$config"
+            export ANDROID_AVD_HOME="$(dirname "$config")"
+          fi
+          avdmanager list avd
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx reader
           adb start-server
           "$ANDROID_HOME/emulator/emulator" -avd reader -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader -feature -Vulkan > /tmp/emulator.log 2>&1 &
           emulator=$!

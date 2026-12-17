@@ -31,6 +31,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Start iPhone simulator
+        if: matrix.platform == 'ios'
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "device=$device" >> "$GITHUB_ENV"
+          xcrun simctl boot "$device"
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ matrix.sdk }}
@@ -53,7 +60,6 @@ jobs:
       - name: Build iPhone simulator app
         if: matrix.platform == 'ios'
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.3.app
           dotnet build iOS -c Release -r iossimulator-arm64 -p:UseInterpreter=true -p:TrimMode=copy
           ditto -c -k --keepParent iOS/bin/Release/net10.0-ios/iossimulator-arm64/FengbroReader.app FengbroReader.ios-simulator-arm64.zip
       - uses: actions/upload-artifact@v6
@@ -64,22 +70,35 @@ jobs:
       - name: Launch on iPhone simulator
         if: matrix.platform == 'ios'
         run: |
-          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" iOS/bin/Release/net10.0-ios/iossimulator-arm64/FengbroReader.app
-          xcrun simctl launch "$device" com.fengbro.supabasereader
-          sleep 25
+          xcrun simctl launch --console-pty "$device" com.fengbro.supabasereader > /tmp/reader.log 2>&1 &
+          monitor=$!
+          sleep 35
           xcrun simctl io "$device" screenshot preview.png
+          cat /tmp/reader.log
+          if ! kill -0 "$monitor" || ! pgrep -x FengbroReader; then
+            find ~/Library/Logs/DiagnosticReports -name 'FengbroReader*.ips' -exec head -c 8000 {} \;
+            xcrun simctl spawn "$device" log show --last 1m --predicate 'process == "FengbroReader"' | tail -60
+            exit 1
+          fi
       - name: Launch on Android emulator
         if: matrix.platform == 'android'
         timeout-minutes: 8
         run: |
           sudo chown "$(id -un)" /dev/kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd -n reader -k "system-images;android-35;google_apis;x86_64" -d pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd reader -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
-          adb wait-for-device
+          sdkmanager "emulator" "system-images;android-31;default;x86_64"
+          echo no | avdmanager create avd -n reader -k "system-images;android-31;default;x86_64" -d pixel_4
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd reader -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader -feature -Vulkan > /tmp/emulator.log 2>&1 &
+          emulator=$!
+          trap 'tail -80 /tmp/emulator.log' EXIT
+          for attempt in {1..90}; do
+            kill -0 "$emulator" || exit 1
+            if adb devices | grep -q 'emulator-.*device'; then break; fi
+            sleep 2
+          done
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
           adb install FengbroReader.apk
           adb shell input keyevent 82

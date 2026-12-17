@@ -70,6 +70,7 @@ jobs:
           xcrun simctl launch --console-pty "$device" com.fengbro.supabasereader > /tmp/reader.log 2>&1 &
           monitor=$!
           sleep 35
+          sleep 35
           xcrun simctl io "$device" screenshot preview.png
           cat /tmp/reader.log
           if ! kill -0 "$monitor" || ! pgrep -x FengbroReader; then

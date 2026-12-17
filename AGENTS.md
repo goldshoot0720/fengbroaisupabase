@@ -2,12 +2,12 @@
 
 Project-specific guidance for coding agents working in this repo.
 
-## Git 提交
+## Git 提交與推送
 
-- 使用者說「自動提交」或「提交」時，將目前工作區的變更提交到目前分支。
-- 使用者說「自動提交至 https://github.com/goldshoot0720/fengbroaisupabase」、「提交至」該網址，或在提交指令中附上該網址時，提交後自動推送到該儲存庫的 `origin/main`。純文字網址與 Markdown 連結都適用。
-- 使用者稍後說「推上」、「推上去」或「推上 GitHub」時，將已提交的變更推送到同一遠端。
-- 推送前確認 `origin` 指向上述儲存庫。若工作區沒有變更，略過建立提交，仍推送尚未同步的提交。推送後核對遠端 `main` 的提交雜湊並回報結果。
+- 每次本機提交成功後，立即將該提交推送至 [GitHub 儲存庫](https://github.com/goldshoot0720/fengbroaisupabase) 的 `origin`，無須使用者再提供網址、下達推送指令或確認。
+- 使用者說「提交」、「自動提交」或「自動提交至」時，提交目前工作區的變更到目前分支。預設在 `main` 上執行 `git push origin main`。若在其他分支，推送到遠端同名分支，除非使用者另有指定。
+- 使用者說「推上」、「推上去」或「推上 GitHub」時，直接推送已提交的變更。若工作區沒有變更，略過建立提交，仍推送尚未同步的提交。
+- 推送前確認 `origin` 指向上述儲存庫。推送後核對遠端分支與本機的提交雜湊並回報結果。推送失敗時保留本機提交，回報原因，不強制推送。
 
 ## Agent skills
 

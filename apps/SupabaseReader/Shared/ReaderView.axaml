@@ -4,7 +4,7 @@
     <Style Selector="TextBlock"><Setter Property="Foreground" Value="#192F25"/><Setter Property="FontSize" Value="15"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
     <Style Selector="TextBlock.hint"><Setter Property="Foreground" Value="#435E50"/><Setter Property="FontSize" Value="13"/></Style>
     <Style Selector="Button"><Setter Property="MinHeight" Value="44"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="CornerRadius" Value="9"/><Setter Property="Background" Value="White"/><Setter Property="Padding" Value="12,8"/></Style>
-    <Style Selector="Button.action"><Setter Property="Background" Value="#116746"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="{OnPlatform Default=SemiBold, Android=Normal}"/></Style>
+    <Style Selector="Button.action"><Setter Property="Background" Value="#116746"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="Normal"/></Style>
     <Style Selector="Button.action:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#123E30"/><Setter Property="Foreground" Value="White"/></Style>
     <Style Selector="TextBox"><Setter Property="MinHeight" Value="46"/><Setter Property="CornerRadius" Value="8"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
     <Style Selector="ComboBox"><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/><Setter Property="HorizontalAlignment" Value="Stretch"/></Style>
@@ -13,7 +13,7 @@
     <Border Background="#123E30" Padding="16,14">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Foreground="White" Text="鋒兄 Supabase" FontSize="20" FontWeight="{OnPlatform Default=Bold, Android=Normal}"/>
+          <TextBlock Foreground="White" Text="鋒兄 Supabase" FontSize="20"/>
           <TextBlock Name="HostLabel" Text="唯讀資料瀏覽器" FontSize="13" Foreground="#BCDBCA" TextTrimming="CharacterEllipsis" MaxLines="1"/>
         </StackPanel>
         <Button Grid.Column="1" Name="Disconnect" IsVisible="False" Content="中斷連線" Click="DisconnectClick"/>
@@ -23,7 +23,7 @@
       <Border MaxWidth="480" Padding="22,24" Margin="14,28" CornerRadius="16" Background="White" VerticalAlignment="Center">
         <StackPanel Spacing="10">
           <PathIcon HorizontalAlignment="Left" Width="40" Height="40" Foreground="#116746" Data="M2 2H22V8H2Z M2 10H22V16H2Z M2 18H22V24H2Z M5 4V6H7V4Z M5 12V14H7V12Z M5 20V22H7V20Z"/>
-          <TextBlock Text="連接你的專案" FontSize="25" FontWeight="{OnPlatform Default=Bold, Android=Normal}"/>
+          <TextBlock Text="連接你的專案" FontSize="25"/>
           <TextBlock Classes="hint" Text="使用網站「設定」中的 Supabase 連線資料，瀏覽訂閱、食品、筆記等 17 個模組。"/>
           <TextBlock Text="專案網址" Margin="0,10,0,0"/>
           <TextBox Name="Url" Watermark="https://your-project.supabase.co" AutomationProperties.Name="專案網址"/>
@@ -62,7 +62,7 @@
       <ScrollViewer Name="DetailScroll" Grid.Row="1">
         <Border Background="White" Padding="20" CornerRadius="12">
           <StackPanel Spacing="18">
-            <TextBlock Name="Heading" FontSize="22" FontWeight="{OnPlatform Default=Bold, Android=Normal}"/>
+            <TextBlock Name="Heading" FontSize="22"/>
             <SelectableTextBlock Name="Body" TextWrapping="Wrap" FontSize="16"/>
           </StackPanel>
         </Border>

@@ -134,5 +134,5 @@ jobs:
           sha256sum FengbroReader.* > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
             --title "鋒兄 Supabase ${GITHUB_REF_NAME#reader-}" \
-            --notes "Avalonia Supabase 唯讀資料瀏覽器。macOS 版供 Apple Silicon 使用，採本機簽章，未經 Apple 公證。Android APK 採測試簽章。iOS 版僅供 Apple Silicon 的 iPhone 模擬器使用。請使用專案 URL 與公開金鑰連線。詳見 apps/SupabaseReader/README.md。" \
+            --notes "Avalonia 鋒兄 Supabase 網頁模式與唯讀資料瀏覽器。macOS 版供 Apple Silicon 使用，採本機簽章，未經 Apple 公證。Android APK 採測試簽章。iOS 版僅供 Apple Silicon 的 iPhone 模擬器使用。預設開啟鋒兄音樂，網頁模式沿用網站操作權限。唯讀模式使用專案 URL 與公開金鑰。詳見 apps/SupabaseReader/README.md。" \
             FengbroReader.macos-arm64.zip FengbroReader.apk FengbroReader.ios-simulator-arm64.zip SHA256SUMS.txt

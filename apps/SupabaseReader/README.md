@@ -1,6 +1,10 @@
 # 鋒兄 Supabase
 
-以 Avalonia UI 和 .NET 10 開發的唯讀 App。從 Supabase 專案的 Data API 讀取資料。連線方式與網站一致，輸入專案 HTTPS 網址和 publishable 或 anon 公開金鑰。支援標準的 *.supabase.co 網址。金鑰只留在本次連線記憶體，未內建任何專案金鑰。請勿使用 service_role 或 secret 密鑰。
+預設在 App 內開啟 [鋒兄音樂](https://fengbroaisupabase.netlify.app/?page=music)，使用網站完整介面及其操作權限，包含寫入操作。網頁模式需要網路，儲存空間與外部瀏覽器分開。App 圖示取自 public/pwa-512x512.png。
+
+## 唯讀模式
+
+點底部「唯讀模式」可開啟原生瀏覽器。從 Supabase 專案的 Data API 讀取資料。連線方式與網站一致，輸入專案 HTTPS 網址和 publishable 或 anon 公開金鑰。支援標準的 *.supabase.co 網址。金鑰只留在本次連線記憶體，未內建任何專案金鑰。請勿使用 service_role 或 secret 密鑰。
 
 初次連線可選擇訂閱、食品、筆記、例行事項、購物清單、試用與首購、額度、重灌軟體、Udemy、銀行、常用帳號、文件、圖片、音樂、影片、播客或金融指標。透過上方選單切換，依名稱或標題搜尋，點選資料看明細。每頁最多 40 筆。媒體顯示中繼資料，常用帳號只顯示名稱。App 不修改資料庫。實際可見的資料由資料表權限與 RLS 政策決定。若專案需要個人登入，目前無法以該身分讀取。
 

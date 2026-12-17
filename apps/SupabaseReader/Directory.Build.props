@@ -5,7 +5,7 @@
     <AvaloniaVersion>11.3.23</AvaloniaVersion>
     <ApplicationTitle>鋒兄 Supabase</ApplicationTitle>
     <ApplicationId>com.fengbro.supabasereader</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
   </PropertyGroup>
 </Project>

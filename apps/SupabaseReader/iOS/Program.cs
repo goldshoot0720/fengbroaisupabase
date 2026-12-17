@@ -14,12 +14,13 @@ public sealed class ReaderDelegate : UIApplicationDelegate
 
     public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
+        App.CreateBrowser = shell => new IosSite(shell);
         AppBuilder.Configure<App>().UseiOS().SetupWithoutStarting();
         var view = new AvaloniaView();
         var controller = new DefaultAvaloniaViewController { View = view };
         Window = new UIWindow { RootViewController = controller };
         view.InitWithController(controller);
-        view.Content = new ReaderView();
+        view.Content = new SiteView();
         Window.MakeKeyAndVisible();
         return true;
     }

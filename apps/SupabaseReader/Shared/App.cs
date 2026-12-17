@@ -8,6 +8,7 @@ namespace SupabaseReader;
 
 public class App : Application
 {
+    public static Func<SiteView, Control> CreateBrowser { get; set; } = null!;
 
     public override void Initialize()
     {
@@ -24,14 +25,14 @@ public class App : Application
             desktop.MainWindow = new Window
             {
                 Title = "鋒兄 Supabase",
-                Width = 820, Height = 740, MinWidth = 360, MinHeight = 480,
+                Width = 1280, Height = 840, MinWidth = 360, MinHeight = 480,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                Content = new ReaderView()
+                Content = new SiteView()
             };
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime mobile)
         {
-            mobile.MainView = new ReaderView();
+            mobile.MainView = new SiteView();
         }
         base.OnFrameworkInitializationCompleted();
     }

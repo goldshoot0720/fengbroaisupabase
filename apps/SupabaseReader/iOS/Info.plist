@@ -5,6 +5,20 @@
     <key>XSAppIconAssets</key><string>Assets.xcassets/AppIcon.appiconset</string>
     <key>CFBundleDisplayName</key><string>鋒兄 Supabase</string>
     <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key><false/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>UIWindowSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneConfigurationName</key><string>Reader</string>
+                    <key>UISceneDelegateClassName</key><string>FengbroSceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
     <key>UILaunchScreen</key><dict/>
     <key>UISupportedInterfaceOrientations</key>
     <array>

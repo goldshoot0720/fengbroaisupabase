@@ -10,12 +10,24 @@ namespace SupabaseReader;
 [Register("FengbroReaderDelegate")]
 public sealed class ReaderDelegate : UIApplicationDelegate
 {
-    public override UIWindow? Window { get; set; }
     public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
-        Window = new UIWindow(UIScreen.MainScreen.Bounds) { RootViewController = new SiteController() };
-        Window.MakeKeyAndVisible();
+        Console.WriteLine("Reader started");
         return true;
+    }
+}
+
+[Register("FengbroSceneDelegate")]
+public sealed class ReaderScene : UIWindowSceneDelegate
+{
+    public override UIWindow? Window { get; set; }
+
+    public override void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
+    {
+        if (scene is not UIWindowScene windowScene) return;
+        Window = new UIWindow(windowScene) { RootViewController = new SiteController() };
+        Window.MakeKeyAndVisible();
+        Console.WriteLine("Reader scene connected");
     }
 }
 

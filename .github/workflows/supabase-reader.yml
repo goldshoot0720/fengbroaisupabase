@@ -67,13 +67,12 @@ jobs:
           device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" iOS/bin/Release/net10.0-ios/iossimulator-arm64/FengbroReader.app
-          xcrun simctl launch --console-pty "$device" com.fengbro.supabasereader > /tmp/reader.log 2>&1 &
-          monitor=$!
-          sleep 35
-          sleep 35
+          xcrun simctl launch --stdout=/tmp/reader.out --stderr=/tmp/reader.err "$device" com.fengbro.supabasereader
+          sleep 60
           xcrun simctl io "$device" screenshot preview.png
-          cat /tmp/reader.log
-          if ! kill -0 "$monitor" || ! pgrep -x FengbroReader; then
+          cat /tmp/reader.out /tmp/reader.err || true
+          xcrun simctl spawn "$device" log show --last 2m --predicate 'process == "FengbroReader"' | tail -35
+          if ! pgrep -x FengbroReader; then
             find ~/Library/Logs/DiagnosticReports -name 'FengbroReader*.ips' -exec head -c 8000 {} \;
             xcrun simctl spawn "$device" log show --last 1m --predicate 'process == "FengbroReader"' | tail -60
             exit 1
@@ -107,6 +106,10 @@ jobs:
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
           adb install FengbroReader.apk
           adb shell input keyevent 82
+          for attempt in {1..25}; do
+            if adb shell ping -c 1 -W 1 fengbroaisupabase.netlify.app | grep -q "PING "; then break; fi
+            sleep 2
+          done
           adb shell monkey -p com.fengbro.supabasereader 1
           sleep 35
           adb shell dumpsys webviewupdate | head -12

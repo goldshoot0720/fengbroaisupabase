@@ -4,7 +4,10 @@ Project-specific guidance for coding agents working in this repo.
 
 ## Git 提交
 
-使用者說「自動提交」或「提交」時，提交目前工作區的變更到目前分支。同一句寫了 `https://github.com/goldshoot0720/fengbroaisupabase`，或說「提交至」這個網址時，提交後推上 `origin`（`main`）。稍後說「推上」或「推上去」時，把已提交的變更推上同一個遠端。
+- 使用者說「自動提交」或「提交」時，將目前工作區的變更提交到目前分支。
+- 使用者說「自動提交至 https://github.com/goldshoot0720/fengbroaisupabase」、「提交至」該網址，或在提交指令中附上該網址時，提交後自動推送到該儲存庫的 `origin/main`。純文字網址與 Markdown 連結都適用。
+- 使用者稍後說「推上」、「推上去」或「推上 GitHub」時，將已提交的變更推送到同一遠端。
+- 推送前確認 `origin` 指向上述儲存庫。若工作區沒有變更，略過建立提交，仍推送尚未同步的提交。推送後核對遠端 `main` 的提交雜湊並回報結果。
 
 ## Agent skills
 

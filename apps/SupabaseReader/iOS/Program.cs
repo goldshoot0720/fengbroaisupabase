@@ -2,7 +2,7 @@ using Avalonia.iOS;
 using Foundation;
 using UIKit;
 
-namespace CodeStats;
+namespace SupabaseReader;
 
 [Register("AppDelegate")]
 public class AppDelegate : AvaloniaAppDelegate<App>

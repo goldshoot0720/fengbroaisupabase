@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Class="SupabaseReader.ReaderView" TopLevel.AutoSafeAreaPadding="True" Background="#F0F5F0">
+  <UserControl.Styles>
+    <Style Selector="TextBlock"><Setter Property="Foreground" Value="#192F25"/><Setter Property="FontSize" Value="15"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style Selector="TextBlock.hint"><Setter Property="Foreground" Value="#435E50"/><Setter Property="FontSize" Value="13"/></Style>
+    <Style Selector="Button"><Setter Property="MinHeight" Value="44"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="CornerRadius" Value="9"/><Setter Property="Background" Value="White"/><Setter Property="Padding" Value="12,8"/></Style>
+    <Style Selector="Button.action"><Setter Property="Background" Value="#116746"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="Button.action:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#123E30"/><Setter Property="Foreground" Value="White"/></Style>
+    <Style Selector="TextBox"><Setter Property="MinHeight" Value="46"/><Setter Property="CornerRadius" Value="8"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style Selector="ComboBox"><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/><Setter Property="HorizontalAlignment" Value="Stretch"/></Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*">
+    <Border Background="#123E30" Padding="16,14">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Foreground="White" Text="鋒兄 Supabase" FontSize="20" FontWeight="Bold"/>
+          <TextBlock Name="HostLabel" Text="唯讀資料瀏覽器" FontSize="13" Foreground="#BCDBCA" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+        </StackPanel>
+        <Button Grid.Column="1" Name="Disconnect" IsVisible="False" Content="中斷連線" Click="DisconnectClick"/>
+      </Grid>
+    </Border>
+    <ScrollViewer Grid.Row="1" Name="Setup">
+      <Border MaxWidth="480" Padding="22,24" Margin="14,28" CornerRadius="16" Background="White" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <PathIcon HorizontalAlignment="Left" Width="40" Height="40" Foreground="#116746" Data="M2 2H22V8H2Z M2 10H22V16H2Z M2 18H22V24H2Z M5 4V6H7V4Z M5 12V14H7V12Z M5 20V22H7V20Z"/>
+          <TextBlock Text="連接你的專案" FontSize="25" FontWeight="Bold"/>
+          <TextBlock Classes="hint" Text="使用網站「設定」中的 Supabase 連線資料，瀏覽訂閱、食品、筆記等 17 個模組。"/>
+          <TextBlock Text="專案網址" Margin="0,10,0,0"/>
+          <TextBox Name="Url" Watermark="https://your-project.supabase.co" AutomationProperties.Name="專案網址"/>
+          <TextBlock Text="公開金鑰"/>
+          <TextBox Name="ApiKey" PasswordChar="●" Watermark="Publishable key 或 anon key" AutomationProperties.Name="公開金鑰"/>
+          <TextBlock Classes="hint" Text="金鑰只在本次連線使用。請勿輸入 service_role 密鑰。"/>
+          <TextBlock Text="開啟模組"/>
+          <ComboBox Name="StartModule" AutomationProperties.Name="開啟模組"/>
+          <TextBlock Name="Warning" Foreground="#A22D20" IsVisible="False" AutomationProperties.LiveSetting="Polite"/>
+          <Button Content="連線並讀取" Classes="action" HorizontalAlignment="Stretch" Click="ConnectClick" Margin="0,8,0,0"/>
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+    <Grid Name="Browser" Grid.Row="1" IsVisible="False" RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="14" RowSpacing="10">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <ComboBox Name="Modules" AutomationProperties.Name="切換模組"/>
+        <Button Grid.Column="1" Content="重新整理" Click="RefreshClick"/>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Name="Search" Watermark="搜尋名稱或標題" MaxLength="160" AutomationProperties.Name="搜尋名稱或標題" KeyDown="SearchKey"/>
+        <Button Grid.Column="1" Classes="action" Content="搜尋" Click="FindClick"/>
+      </Grid>
+      <StackPanel Grid.Row="2" Spacing="5">
+        <TextBlock Name="Status" Classes="hint" AutomationProperties.LiveSetting="Polite"/>
+        <ProgressBar Name="Busy" Height="3" IsIndeterminate="True" IsVisible="False"/>
+      </StackPanel>
+      <ScrollViewer Grid.Row="3" Name="Scroller"><StackPanel Name="Rows" Spacing="6"/></ScrollViewer>
+      <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto">
+        <Button Name="Prev" Content="上一頁" Click="PrevClick"/>
+        <TextBlock Name="Position" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+        <Button Name="Next" Grid.Column="2" Content="下一頁" Click="NextClick"/>
+      </Grid>
+    </Grid>
+    <Grid Name="Detail" Grid.Row="1" IsVisible="False" RowDefinitions="Auto,*" Margin="14" RowSpacing="10">
+      <Button Content="返回清單" Click="BackClick"/>
+      <ScrollViewer Name="DetailScroll" Grid.Row="1">
+        <Border Background="White" Padding="20" CornerRadius="12">
+          <StackPanel Spacing="18">
+            <TextBlock Name="Heading" FontSize="22" FontWeight="Bold"/>
+            <SelectableTextBlock Name="Body" TextWrapping="Wrap" FontSize="16"/>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

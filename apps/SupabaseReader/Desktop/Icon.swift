@@ -1,6 +1,6 @@
 import AppKit
 
-// Render the code brackets and three columns at each native icon resolution.
+// Render the database rows at each native icon resolution.
 for size in [16, 32, 128, 256, 512] {
     for scale in [1, 2] {
         let pixels = size * scale
@@ -15,21 +15,11 @@ for size in [16, 32, 128, 256, 512] {
         let dark = NSColor(srgbRed: 0.03, green: 0.24, blue: 0.18, alpha: 1)
         let light = NSColor(srgbRed: 0.01, green: 0.62, blue: 0.34, alpha: 1)
         NSGradient(starting: dark, ending: light)!.draw(in: tile, angle: 65)
-        NSColor.white.setStroke()
-        for side: CGFloat in [-1, 1] {
-            let path = NSBezierPath()
-            path.move(to: NSMakePoint(512 + side * 209, 654))
-            path.line(to: NSMakePoint(512 + side * 320, 512))
-            path.line(to: NSMakePoint(512 + side * 209, 370))
-            path.lineCapStyle = .round
-            path.lineJoinStyle = .round
-            path.lineWidth = 53
-            path.stroke()
-        }
-        NSColor(srgbRed: 0.54, green: 0.99, blue: 0.84, alpha: 1).setFill()
-        for (index, height) in [160, 280, 410].enumerated() {
-            let rect = NSMakeRect(CGFloat(362 + 114 * index), 307, 72, CGFloat(height))
-            NSBezierPath(roundedRect: rect, xRadius: 29, yRadius: 29).fill()
+        for y: CGFloat in [290, 460, 630] {
+            NSColor(srgbRed: 0.62, green: 1, blue: 0.81, alpha: 1).setFill()
+            NSBezierPath(roundedRect: NSMakeRect(245, y, 534, 130), xRadius: 34, yRadius: 34).fill()
+            dark.setFill()
+            NSBezierPath(ovalIn: NSMakeRect(300, y+43, 44, 44)).fill()
         }
         context.flushGraphics()
         let suffix = scale == 2 ? "@2x" : ""

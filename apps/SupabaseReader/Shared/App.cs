@@ -4,15 +4,14 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 
-namespace CodeStats;
+namespace SupabaseReader;
 
 public class App : Application
 {
-    public static IProject Project { get; set; } = new GitHubProject();
 
     public override void Initialize()
     {
-        Name = "鋒兄 Supabase 統計";
+        Name = "鋒兄 Supabase";
         RequestedThemeVariant = ThemeVariant.Light;
         Styles.Add(new FluentTheme());
     }
@@ -24,15 +23,15 @@ public class App : Application
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
             desktop.MainWindow = new Window
             {
-                Title = "鋒兄 Supabase 統計",
-                Width = 650, Height = 680, MinWidth = 360, MinHeight = 480,
+                Title = "鋒兄 Supabase",
+                Width = 820, Height = 740, MinWidth = 360, MinHeight = 480,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                Content = new StatsView()
+                Content = new ReaderView()
             };
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime mobile)
         {
-            mobile.MainView = new StatsView();
+            mobile.MainView = new ReaderView();
         }
         base.OnFrameworkInitializationCompleted();
     }

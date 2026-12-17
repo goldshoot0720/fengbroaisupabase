@@ -143,7 +143,7 @@ public partial class ReaderView : UserControl
     private void AddRow(Entry entry)
     {
         var text = new StackPanel { Spacing = 5 };
-        text.Children.Add(new TextBlock { Text = entry.Title, FontWeight = FontWeight.SemiBold,
+        text.Children.Add(new TextBlock { Text = entry.Title, FontWeight = OperatingSystem.IsAndroid() ? FontWeight.Normal : FontWeight.SemiBold,
             FontSize = 16, TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(new TextBlock { Text = entry.Summary, Classes = { "hint" },
             TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 2 });

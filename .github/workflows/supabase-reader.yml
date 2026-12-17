@@ -85,8 +85,8 @@ jobs:
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          sdkmanager "emulator" "system-images;android-31;default;x86_64"
-          echo no | avdmanager create avd -n reader -k "system-images;android-31;default;x86_64" -d pixel_4
+          sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd -n reader -k "system-images;android-35;google_apis;x86_64" -d pixel_4
           if [[ ! -f "$ANDROID_AVD_HOME/reader.ini" ]]; then
             config=$(find "$HOME" -name reader.ini -print -quit)
             test -n "$config"
@@ -107,9 +107,23 @@ jobs:
           adb install FengbroReader.apk
           adb shell input keyevent 82
           adb shell monkey -p com.fengbro.supabasereader 1
-          sleep 20
+          sleep 35
+          adb shell dumpsys webviewupdate | head -12
+          adb logcat -d -s chromium:E | tail -15
           adb exec-out screencap -p > preview.png
           adb shell pidof com.fengbro.supabasereader || { adb logcat -b crash -d; exit 1; }
+      - name: Check rendered website
+        if: matrix.platform != 'macos'
+        run: |
+          python3 -m venv /tmp/screenshot-test
+          /tmp/screenshot-test/bin/pip install --quiet Pillow
+          /tmp/screenshot-test/bin/python - <<'PY'
+          from PIL import Image
+          image = Image.open('preview.png').convert('RGB').resize((120,240))
+          pixels = list(image.crop((0,15,120,200)).getdata())
+          if sum(max(rgb)-min(rgb)>35 for rgb in pixels) < 150:
+              raise SystemExit("The site area is blank. Inspect preview.png.")
+          PY
       - uses: actions/upload-artifact@v6
         if: always() && matrix.platform != 'macos'
         with:

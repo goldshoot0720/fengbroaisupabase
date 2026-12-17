@@ -11,6 +11,9 @@ public sealed class AndroidSite(SiteView shell) : NativeControlHost
     {
         var context = ((AndroidViewControlHandle)parent).View.Context!;
         var web = new WebView(context);
+        // Software composition avoids a blank Chromium surface on emulators.
+        if (Android.OS.Build.Hardware?.StartsWith("ranchu") == true)
+            web.SetLayerType(Android.Views.LayerType.Software, null);
         web.Settings.JavaScriptEnabled = true;
         web.Settings.DomStorageEnabled = true;
         web.Settings.AllowFileAccess = false;

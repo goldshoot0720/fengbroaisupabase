@@ -6,29 +6,77 @@
 
 ## CLI 命令列版
 
-[下載 CLI 安裝包](https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz) · [完整指令與設定](apps/cli/README.md) · [安裝 Node.js](https://nodejs.org/zh-tw/download)
+[下載 CLI 安裝包](https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz) · [完整指令與設定](apps/cli/README.md)
 
-需要 Node.js 18.17 以上。下載後在檔案所在的目錄執行以下指令，無須安裝 Nuxt。
+請先安裝 [Node.js](https://nodejs.org/zh-tw/download)（18.17 以上，建議使用 LTS 版）和 npm。重新開啟終端機，選擇下列一組指令即可從 GitHub 安裝並檢查版本。驗證時不需要 Supabase 金鑰。
 
-```bash
-npm install -g ./fengbro-ai-cli.tgz
+### Windows CMD（命令提示字元）
+
+```cmd
+npm install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+fengbro3 --version
 fengbro3 --help
-fengbro3 udemy add "Vue 3" totalhours=2.5 --dry-run
 ```
 
-也可以從 GitHub 直接安裝。
+### Windows PowerShell
+
+```powershell
+npm.ps1 install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+fengbro3.ps1 --version
+fengbro3.ps1 --help
+```
+
+若 PowerShell 提示禁止執行指令碼，請用 `Get-ExecutionPolicy -List` 查看目前的執行原則。後續範例中的 `fengbro3` 也可換成 `fengbro3.ps1`。
+
+### macOS（zsh）
+
+```zsh
+npm install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+fengbro3 --version
+fengbro3 --help
+```
+
+### Linux（Bash）
 
 ```bash
 npm install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+fengbro3 --version
+fengbro3 --help
 ```
 
-CLI 支援 16 個模組、互動選單與 CSV／JSON 匯入匯出。請將網址和匿名金鑰換成自己的 Supabase 專案設定。若已在終端機設定 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY`，可略過前兩行。CLI 不會自動讀取網頁版的 `.env` 檔。
+### 確認安裝結果
 
-```bash
+看到版本號和指令清單就代表安裝成功。若找不到指令，請重新開啟終端機，確認下列目錄已加入 `PATH`。
+
+| 終端機 | 查詢指令所在目錄 |
+| --- | --- |
+| Windows CMD | `npm prefix -g` |
+| Windows PowerShell | `npm.ps1 prefix -g` |
+| macOS / Linux | `echo "$(npm prefix -g)/bin"` |
+
+### 從本機安裝包安裝
+
+若已[下載 CLI 安裝包](https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz)，請在下載目錄執行 `npm install -g ./fengbro-ai-cli.tgz`。PowerShell 請使用 `npm.ps1 install -g .\fengbro-ai-cli.tgz`。
+
+### 連線與使用
+
+CLI 支援 16 個模組、互動選單與 CSV／JSON 匯入匯出。請將 `YOUR_PROJECT`、`YOUR_ANON_KEY` 和 `uploads` 換成自己的 Supabase 專案代號、匿名金鑰與 Storage bucket 名稱。`config add` 會儲存並啟用來源。若終端機已設定 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY`，請略過第一行。CLI 不會自動讀取網頁版的 `.env` 檔。
+
+**Windows PowerShell**
+
+```powershell
+fengbro3.ps1 config add mine --url https://YOUR_PROJECT.supabase.co --key YOUR_ANON_KEY --bucket uploads
+fengbro3.ps1 config test
+fengbro3.ps1 home
+fengbro3.ps1 menu
+```
+
+**Windows CMD、macOS 和 Linux**
+
+```text
 fengbro3 config add mine --url https://YOUR_PROJECT.supabase.co --key YOUR_ANON_KEY --bucket uploads
-fengbro3 config use mine
+fengbro3 config test
 fengbro3 home
-fengbro3 sub due 7
 fengbro3 menu
 ```
 

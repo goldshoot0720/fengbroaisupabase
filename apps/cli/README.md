@@ -9,13 +9,61 @@
 
 ## 安裝
 
-```bash
+請先安裝 [Node.js](https://nodejs.org/zh-tw/download)（18.17 以上，建議使用 LTS 版）和 npm。重新開啟終端機，選擇下列一組指令即可從 GitHub 安裝並檢查版本。驗證時不需要 Supabase 金鑰。
+
+### Windows CMD（命令提示字元）
+
+```cmd
 npm install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+fengbro3 --version
+fengbro3 --help
 ```
 
-需要 Node.js 18.17 以上。請先依下方設定連線，或在專案的 apps/cli 目錄直接執行 `node bin/fengbro3.js …`。
+### Windows PowerShell
+
+```powershell
+npm.ps1 install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+fengbro3.ps1 --version
+fengbro3.ps1 --help
+```
+
+若 PowerShell 提示禁止執行指令碼，請用 `Get-ExecutionPolicy -List` 查看目前的執行原則。後續範例中的 `fengbro3` 也可換成 `fengbro3.ps1`。
+
+### macOS（zsh）
+
+```zsh
+npm install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+fengbro3 --version
+fengbro3 --help
+```
+
+### Linux（Bash）
+
+```bash
+npm install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+fengbro3 --version
+fengbro3 --help
+```
+
+### 確認安裝結果
+
+看到版本號和指令清單就代表安裝成功。若找不到指令，請重新開啟終端機，確認下列目錄已加入 `PATH`。
+
+| 終端機 | 查詢指令所在目錄 |
+| --- | --- |
+| Windows CMD | `npm prefix -g` |
+| Windows PowerShell | `npm.ps1 prefix -g` |
+| macOS / Linux | `echo "$(npm prefix -g)/bin"` |
+
+### 從本機安裝包安裝
+
+若已[下載 CLI 安裝包](https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz)，請在下載目錄執行 `npm install -g ./fengbro-ai-cli.tgz`。PowerShell 請使用 `npm.ps1 install -g .\fengbro-ai-cli.tgz`。
+
+若已下載專案原始碼，也可以在 `apps/cli` 目錄執行 `node bin/fengbro3.js --help`。
 
 ## 快速上手
+
+讀寫資料前，請先[設定 Supabase 來源](#supabase-設定)。
 
 ```bash
 fengbro3                  # 進入互動 shell（持續執行，直到輸入 exit）
@@ -137,18 +185,31 @@ fengbro3 food import food.csv --dry-run
 fengbro3 quota --json | jq '.[] | select(.servicetype=="ai") | .name'
 ```
 
-## 設定（Supabase 來源）
+## Supabase 設定
 
-不含預設金鑰。請同時設定環境變數 SUPABASE_URL 和 SUPABASE_ANON_KEY，或使用以下指令建立來源。CLI 不會自動讀取 .env 檔。
+請將 `YOUR_PROJECT`、`YOUR_ANON_KEY` 和 `uploads` 換成自己的 Supabase 專案代號、匿名金鑰與 Storage bucket 名稱。`config add` 會儲存並啟用來源。若終端機已設定 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY`，請略過第一行。CLI 不會自動讀取網頁版的 `.env` 檔。
 
-```bash
-fengbro3 config add mine --url https://xxxx.supabase.co --key <anon key> --bucket <bucket>
-fengbro3 config use mine        # 切換；fengbro3 config use .env 切回預設
-fengbro3 config test            # 檢查所有資料表是否存在與筆數
-fengbro3 sql food               # 輸出建表 SQL（fengbro3 sql all 輸出全部）
+**Windows PowerShell**
+
+```powershell
+fengbro3.ps1 config add mine --url https://YOUR_PROJECT.supabase.co --key YOUR_ANON_KEY --bucket uploads
+fengbro3.ps1 config test
+fengbro3.ps1 home
+fengbro3.ps1 menu
 ```
 
-設定檔位於 `~/.config/fengbro-ai-cli/config.json`（權限 600），shell 的指令歷史存在同目錄的 `history`。也可以用環境變數覆蓋：
+**Windows CMD、macOS 和 Linux**
+
+```text
+fengbro3 config add mine --url https://YOUR_PROJECT.supabase.co --key YOUR_ANON_KEY --bucket uploads
+fengbro3 config test
+fengbro3 home
+fengbro3 menu
+```
+
+切換已儲存的來源可用 `fengbro3 config use mine`。用 `fengbro3 sql food` 查看食品建表 SQL，或用 `fengbro3 sql all` 查看全部。
+
+設定檔位於 `~/.config/fengbro-ai-cli/config.json`（macOS 和 Linux 新建時權限為 600），shell 的指令歷史存在同目錄的 `history`。也可以用環境變數覆蓋：
 
 | 環境變數 | 說明 |
 | --- | --- |
@@ -185,6 +246,6 @@ src/supabase.js           PostgREST / Storage 客戶端
 src/schema.js             建表 SQL（取自網頁版）
 ```
 
-修改 CLI 後，在 apps/cli 重新執行 `npm test && npm pack && mv fengbro-ai-cli-1.0.0.tgz fengbro-ai-cli.tgz`，同步更新下載檔。
+修改 CLI 後，在 apps/cli 重新執行 `npm pack && mv fengbro-ai-cli-1.0.0.tgz fengbro-ai-cli.tgz && npm test`，同步更新下載檔。
 
 本版改編自 [SupabaseCLIFengAI](https://github.com/huang1988pioneer/SupabaseCLIFengAI)，授權資訊見 [LICENSE](LICENSE)。

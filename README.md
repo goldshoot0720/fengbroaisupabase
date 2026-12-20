@@ -4,6 +4,36 @@
 
 線上示範：[fengbroaisupabase.netlify.app](https://fengbroaisupabase.netlify.app/)
 
+## CLI 命令列版
+
+[下載 CLI 安裝包](https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz) · [完整指令與設定](apps/cli/README.md) · [安裝 Node.js](https://nodejs.org/zh-tw/download)
+
+需要 Node.js 18.17 以上。下載後在檔案所在的目錄執行以下指令，無須安裝 Nuxt。
+
+```bash
+npm install -g ./fengbro-ai-cli.tgz
+fengbro3 --help
+fengbro3 udemy add "Vue 3" totalhours=2.5 --dry-run
+```
+
+也可以從 GitHub 直接安裝。
+
+```bash
+npm install -g https://raw.githubusercontent.com/goldshoot0720/fengbroaisupabase/main/apps/cli/fengbro-ai-cli.tgz
+```
+
+CLI 支援 16 個模組、互動選單與 CSV／JSON 匯入匯出。請將網址和匿名金鑰換成自己的 Supabase 專案設定。若已在終端機設定 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY`，可略過前兩行。CLI 不會自動讀取網頁版的 `.env` 檔。
+
+```bash
+fengbro3 config add mine --url https://YOUR_PROJECT.supabase.co --key YOUR_ANON_KEY --bucket uploads
+fengbro3 config use mine
+fengbro3 home
+fengbro3 sub due 7
+fengbro3 menu
+```
+
+使用 `fengbro3` 或簡寫 `feng` 進入互動模式。**CLI 刪除會直接移除資料，無法從網頁版回收桶復原。**
+
 ## 功能特色
 
 - **響應式介面**：桌面左側選單、手機滑出式側邊欄

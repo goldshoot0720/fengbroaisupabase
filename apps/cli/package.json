@@ -1,0 +1,22 @@
+{
+  "name": "fengbro-ai-cli",
+  "version": "1.0.0",
+  "description": "鋒兄AI Supabase 的命令列版本：在終端機管理訂閱、食品、額度、筆記、媒體與銀行資料。",
+  "type": "module",
+  "bin": {
+    "fengbro3": "bin/fengbro3.js",
+    "feng": "bin/fengbro3.js"
+  },
+  "files": [
+    "bin",
+    "src", "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/fengbro3.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "license": "MIT"
+}

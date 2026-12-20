@@ -1,4 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { randomUUID } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getRepoStats } from './utils/repoStats.js'
@@ -103,10 +104,14 @@ export default defineNuxtConfig({
       ]
     },
     workbox: {
+      // SSR builds have no index.html for Workbox to discover. Cache the
+      // public shell once per build, keeping its hashed chunks in sync.
+      additionalManifestEntries: [{ url: '/', revision: randomUUID() }],
       navigateFallback: '/',
+      navigateFallbackAllowlist: [/^\/(?:\?.*)?$/, /^\/about\/?(?:\?.*)?$/],
       // Finance showcase images are multi-MB; keep them out of SW precache.
       globPatterns: ['**/*.{js,css,html,svg,ico,woff2}', 'pwa-*.png', 'favicon*.png', 'apple-touch-icon.png'],
-      globIgnores: ['**/finance/**', '**/media-codecs/**'],
+      globIgnores: ['index.html', '**/finance/**', '**/media-codecs/**'],
       maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       importScripts: ['/custom-sw.js'],
       runtimeCaching: [

@@ -3,7 +3,7 @@
     <section>
       <p>HTTP {{ error.statusCode }}</p>
       <h1>{{ error.statusCode === 404 ? '找不到這個頁面' : '頁面暫時無法載入' }}</h1>
-      <a href="/">返回鋒兄首頁</a>
+      <a href="/?page=home">返回鋒兄首頁</a>
     </section>
   </main>
 </template>

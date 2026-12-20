@@ -370,6 +370,7 @@
 </template>
 
 <script setup>
+import { readNavigationPreference, saveNavigationPreference } from '../utils/navigationPreferences.js'
 import { ref, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import AppSidebar from '../components/layout/AppSidebar.vue'
 import AppHeader from '../components/layout/AppHeader.vue'
@@ -505,8 +506,7 @@ const placeholderPages = {}
 const placeholderConfig = computed(() => placeholderPages[currentPage.value] || null)
 const TOOL_KEYS = ['biggo', 'manual', 'phone', 'tube', 'finance', 'news', 'image-voice', 'image-convert', 'video-merge', 'yt-bili-dl']
 const readStoredTool = () => {
-  if (typeof localStorage === 'undefined') return 'biggo'
-  const saved = localStorage.getItem(FENG_TUBE_ACTIVE_TOOL_KEY)
+  const saved = readNavigationPreference(FENG_TUBE_ACTIVE_TOOL_KEY)
   return TOOL_KEYS.includes(saved) ? saved : 'biggo'
 }
 const activeTool = ref('biggo')
@@ -528,7 +528,7 @@ const handleSidebarNavigate = (pageId) => {
       const tool = pageId.split(':')[1]
       if (TOOL_KEYS.includes(tool)) {
         activeTool.value = tool
-        localStorage.setItem(FENG_TUBE_ACTIVE_TOOL_KEY, tool)
+        saveNavigationPreference(FENG_TUBE_ACTIVE_TOOL_KEY, tool)
       }
       navigateToPage('tools')
       return

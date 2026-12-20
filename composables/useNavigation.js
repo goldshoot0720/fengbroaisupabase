@@ -1,3 +1,4 @@
+import { readNavigationPreference, saveNavigationPreference } from '../utils/navigationPreferences.js'
 import { computed } from 'vue'
 
 const pages = [
@@ -165,7 +166,7 @@ export const useNavigation = () => {
     currentPage.value = pageId
 
     if (typeof window !== 'undefined') {
-      localStorage.setItem(LAST_PAGE_KEY, pageId)
+      saveNavigationPreference(LAST_PAGE_KEY, pageId)
     }
 
     if (typeof window !== 'undefined' && window.innerWidth <= 768) {
@@ -192,7 +193,7 @@ export const useNavigation = () => {
   }
 
   const restoreLastPage = () => {
-    const saved = resolveAppPageId(localStorage.getItem(LAST_PAGE_KEY))
+    const saved = resolveAppPageId(readNavigationPreference(LAST_PAGE_KEY))
     if (saved && saved !== 'home') return setCurrentPage(saved, { replace: true })
   }
 

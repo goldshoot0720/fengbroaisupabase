@@ -1,0 +1,72 @@
+name: CLI installation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/cli/**'
+      - 'README.md'
+      - '.github/workflows/cli-install.yml'
+  pull_request:
+    paths:
+      - 'apps/cli/**'
+      - 'README.md'
+      - '.github/workflows/cli-install.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: apps/cli
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Linux Bash
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          npm install -g ./fengbro-ai-cli.tgz
+          fengbro3 --version
+          fengbro3 --help
+          feng udemy add Vue totalhours=2.5 --dry-run
+      - name: macOS zsh
+        if: runner.os == 'macOS'
+        shell: zsh -e {0}
+        run: |
+          npm install -g ./fengbro-ai-cli.tgz
+          fengbro3 --version
+          fengbro3 --help
+          feng udemy add Vue totalhours=2.5 --dry-run
+      - name: Windows CMD
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call npm install -g ./fengbro-ai-cli.tgz || exit /b 1
+          call fengbro3 --version || exit /b 1
+          call fengbro3 --help || exit /b 1
+          call feng udemy add Vue totalhours=2.5 --dry-run || exit /b 1
+          call npm uninstall -g fengbro-ai-cli || exit /b 1
+      - name: Windows PowerShell
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          npm.ps1 install -g .\fengbro-ai-cli.tgz
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          fengbro3.ps1 --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          fengbro3.ps1 --help
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          feng.ps1 udemy add Vue totalhours=2.5 --dry-run

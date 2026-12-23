@@ -671,7 +671,7 @@
 
         <p v-if="financeError" class="tool-error">{{ financeError }}</p>
         <p v-else-if="!financeReady || (financeLoading && !financeResult)" class="tool-notice" role="status">正在讀取{{ financeReady ? '報價' : '追蹤清單' }}…</p>
-        <p v-else-if="!financeCustomInstruments.length" class="tool-notice">尚未追蹤標的。可在下方新增代號，或匯入 CSV。</p>
+        <p v-else-if="!financeCustomInstruments.length" class="tool-notice">尚未追蹤標的。可展開「管理追蹤標的」新增代號，或匯入 CSV。</p>
         <p v-else-if="financeResult" class="tool-notice">
           資料來源：{{ financeResult.source }}，更新時間 {{ formatTubeDate(financeResult.fetchedAt) }}。
         </p>
@@ -944,7 +944,12 @@
           </div>
         </div>
 
-        <div class="finance-controls">
+        <details class="finance-controls">
+          <summary class="finance-controls__summary">
+            <strong>管理追蹤標的<span v-if="financeReady">（{{ financeCustomInstruments.length }}）</span></strong>
+            <span class="finance-controls__collapsed">已折疊</span>
+            <span class="finance-controls__expanded">已展開</span>
+          </summary>
           <fieldset :disabled="!financeReady" class="finance-custom-form" :class="{ 'finance-custom-form--editing': financeEditingCustomKey }">
             <p class="store-card__name">{{ financeEditingCustomKey ? '編輯指數或股票' : '新增指數或股票' }}</p>
             <p class="tool-notice tool-notice--inline">可貼 Yahoo 奇摩／CNBC 網址或代號（如 2330.TW、.SOX）；台股會自動辨識。圖片可從 Supabase 圖片庫選取或貼上公開網址。</p>
@@ -1068,7 +1073,7 @@
               </span>
             </div>
           </fieldset>
-        </div>
+        </details>
       </section>
 
       <section v-else class="tool-panel">
@@ -3215,7 +3220,8 @@ watch(
   background: color-mix(in oklab, var(--bg-secondary) 72%, transparent);
 }
 
-.finance-history__header {
+.finance-history__header,
+.finance-controls__summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -3227,11 +3233,13 @@ watch(
   cursor: pointer;
 }
 
-.finance-history__header::-webkit-details-marker {
+.finance-history__header::-webkit-details-marker,
+.finance-controls__summary::-webkit-details-marker {
   display: none;
 }
 
-.finance-history__header::after {
+.finance-history__header::after,
+.finance-controls__summary::after {
   content: '+';
   width: 1.4rem;
   height: 1.4rem;
@@ -3243,7 +3251,8 @@ watch(
   background: color-mix(in oklab, var(--primary-solid) 10%, transparent);
 }
 
-.finance-history[open] > .finance-history__header::after {
+.finance-history[open] > .finance-history__header::after,
+.finance-controls[open] > .finance-controls__summary::after {
   content: '-';
 }
 
@@ -3307,13 +3316,31 @@ watch(
 }
 
 .finance-controls {
-  display: grid;
-  gap: 0.9rem;
   margin-bottom: 1rem;
+}
+
+.finance-controls__summary {
+  min-height: var(--control-h-lg);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  font-size: 0.875rem;
+}
+
+.finance-controls__summary strong {
+  margin-right: auto;
+  color: var(--text-primary);
+}
+
+.finance-controls[open] .finance-controls__collapsed,
+.finance-controls:not([open]) .finance-controls__expanded {
+  display: none;
 }
 
 .finance-custom-form {
   min-width: 0;
+  margin-top: 0.75rem;
   border: 1px solid var(--border-color);
   border-radius: 18px;
   background: color-mix(in oklab, var(--bg-primary) 88%, var(--bg-secondary));

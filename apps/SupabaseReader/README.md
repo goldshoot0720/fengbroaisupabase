@@ -18,4 +18,12 @@
 
 在本目錄執行 `dotnet run --project Tests` 測試唯讀請求與模擬回應。macOS 執行 `sh Desktop/package-macos.sh`。安裝對應工作負載和 SDK 後，可執行 `dotnet publish Android -c Release` 或 `dotnet build iOS -c Release -r iossimulator-arm64`。
 
+Android 版單獨引用 SkiaSharp 3.119.4，讓受控組件與 Android 原生函式庫使用相同版本。發布前請用 Android SDK Build Tools 的 `zipalign` 檢查 APK，並逐一驗證 arm64-v8a、x86_64 原生函式庫的 ELF 載入區段。兩項檢查都通過後，仍需在採用 16 KB 分頁的裝置上確認啟動與畫面。
+
+```sh
+apk=Android/bin/Release/net10.0-android/publish/com.fengbro.supabasereader-Signed.apk
+python3 Tests/check-apk-alignment.py "$apk"
+"$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
+```
+
 推送 `reader-v*` 標籤觸發 GitHub Actions。三個平台建置及手機模擬器啟動檢查完成後自動發布 GitHub Release，包含 SHA-256 校驗檔。手動從 Actions 執行 main 可只建置及測試。

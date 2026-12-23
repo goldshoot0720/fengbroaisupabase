@@ -51,6 +51,8 @@ jobs:
         run: |
           dotnet publish Android -c Release -p:AndroidPackageFormats=apk
           cp Android/bin/Release/net10.0-android/publish/*-Signed.apk FengbroReader.apk
+          python3 Tests/check-apk-alignment.py FengbroReader.apk
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 FengbroReader.apk
       - name: Build iPhone simulator app
         if: matrix.platform == 'ios'
         run: |
